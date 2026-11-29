@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Iuran Bulanan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-switch {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-add {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-add:hover { background: #1d4ed8; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .summary-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .summary-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .summary-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 600px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+
+    .search-box, .filter-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box:focus, .filter-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .table-responsive { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    tr:hover { background: #f8fafc; }
+    .text-right { text-align: right; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal.aktif { display: flex; }
+    .modal-content {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .modal-header {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .form-group input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-cancel {
+      background: #94a3b8;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <div class="nav-group">
+        <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">&larr; Kembali ke Menu</button>
+        <button type="button" class="btn-switch" onclick="return bukaHalaman('iuran_tahunan.html')">Iuran Tahunan &rarr;</button>
+      </div>
+      <button type="button" class="btn-add" onclick="return bukaHalaman('tambah_iuran_bulanan.html')">+ Catat Iuran Bulanan</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-label">Total Transaksi (Filter Aktif)</div>
+        <div id="statJumlah" class="summary-value">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">Total Nominal (Filter Aktif)</div>
+        <div id="statNominal" class="summary-value">Rp 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:18px;">Riwayat Iuran Bulanan</h2>
+
+      <div class="filter-row" style="grid-template-columns: 1fr 180px auto;">
+        <input type="text" id="inputCari" class="search-box" style="margin-bottom:0;" placeholder="Cari nama member, ID, status, atau keterangan..." oninput="filterTabel()" />
+        <input type="month" id="filterPeriode" class="filter-input" title="Filter periode bulan" onchange="muatDataIuranBulanan()" />
+        <button type="button" onclick="tampilkanSemuaPeriode()" style="padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: bold; font-size: 13px; cursor: pointer;">
+          Semua Periode
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ID Member</th>
+              <th>Nama Member</th>
+              <th>Periode Bln</th>
+              <th class="text-right">Nominal</th>
+              <th>Status</th>
+              <th>Tgl Bayar</th>
+              <th>Keterangan</th>
+              <th>User Login</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody">
+            <tr><td colspan="9" style="text-align:center;">Memuat data iuran bulanan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Catat Iuran Bulanan -->
+  <div id="modalIuran" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Catat Iuran Bulanan</div>
+      <form id="formIuranBulanan" onsubmit="simpanIuranBulanan(event)">
+        <div class="form-group">
+          <label for="ib_member">Pilih Member</label>
+          <select id="ib_member" required onchange="sinkronNamaMember()">
+            <option value="">-- Memuat daftar member --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ib_nama_member">Nama Member</label>
+          <input type="text" id="ib_nama_member" required readonly placeholder="Otomatis terisi dari member" />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_periode_bln">Periode Bulan (periode_bln)</label>
+          <input type="month" id="ib_periode_bln" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_nominal">Nominal (Rp)</label>
+          <input type="number" id="ib_nominal" min="1" step="1" required placeholder="Contoh: 50000" />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_status">Status</label>
+          <select id="ib_status">
+            <option value="LUNAS">LUNAS</option>
+            <option value="CICIL">CICIL</option>
+            <option value="BELUM LUNAS">BELUM LUNAS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ib_tgl_bayar">Tanggal Bayar</label>
+          <input type="date" id="ib_tgl_bayar" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_keterangan">Keterangan</label>
+          <input type="text" id="ib_keterangan" placeholder="Contoh: IURAN BULAN NOVEMBER" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="tutupModalTambah()">Batal</button>
+          <button type="submit" id="btnSimpan" class="btn-add">Simpan Iuran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    let listMember = [];
+    let listIuranBulanan = [];
+
+    function formatRupiah(angka) {
+      const n = Number(angka) || 0;
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    function ambilBulanLokal() {
+      const tgl = formatTanggalLokal();
+      return tgl ? tgl.slice(0, 7) : "";
+    }
+
+    async function muatMasterMember() {
+      const select = document.getElementById("ib_member");
+      try {
+        const res = await muatDataMemberHub("get_members");
+        if (res.status === "success") {
+          listMember = res.members || [];
+          select.innerHTML = '<option value="">-- Pilih Member --</option>';
+          listMember.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = String(m.id_member || "").trim();
+            opt.textContent = `${m.id_member} - ${m.nama_member}`;
+            opt.dataset.nama = String(m.nama_member || "").trim();
+            select.appendChild(opt);
+          });
+        } else {
+          select.innerHTML = '<option value="">Gagal memuat member</option>';
+        }
+      } catch (err) {
+        select.innerHTML = '<option value="">Gagal memuat member</option>';
+      }
+    }
+
+    function sinkronNamaMember() {
+      const select = document.getElementById("ib_member");
+      const terpilih = select.options[select.selectedIndex];
+      document.getElementById("ib_nama_member").value = terpilih?.dataset?.nama || "";
+    }
+
+    async function muatDataIuranBulanan(periodeOverride = null) {
+      const tbody = document.getElementById("tabelBody");
+      const inputPeriode = document.getElementById("filterPeriode");
+      const periodeDipakai = periodeOverride !== null
+        ? periodeOverride
+        : String(inputPeriode.value || "").trim();
+
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Memuat data iuran bulanan...</td></tr>';
+
+      try {
+        let res;
+        if (typeof CONFIG !== "undefined" && CONFIG.API_URL) {
+          const url = new URL(CONFIG.API_URL);
+          url.searchParams.set("action", "get_iuran_bulanan");
+          if (periodeDipakai) {
+            url.searchParams.set("periode_bln", periodeDipakai);
+          }
+          const resp = await fetch(url.toString());
+          res = await resp.json();
+        } else {
+          res = await muatDataMemberHub("get_iuran_bulanan");
+        }
+
+        if (res.status === "success") {
+          listIuranBulanan = res.iuran_bulanan || [];
+          filterTabel();
+        } else {
+          tbody.innerHTML = `<tr><td colspan="9" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function tampilkanSemuaPeriode() {
+      document.getElementById("filterPeriode").value = "";
+      muatDataIuranBulanan("");
+    }
+
+    function renderTabel(data) {
+      const tbody = document.getElementById("tabelBody");
+      let totalNominal = 0;
+
+      data.forEach(item => {
+        totalNominal += Number(item.nominal) || 0;
+      });
+
+      document.getElementById("statJumlah").textContent = String(data.length);
+      document.getElementById("statNominal").textContent = formatRupiah(totalNominal);
+
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data iuran bulanan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      data.forEach(item => {
+        const st = String(item.status || "").toUpperCase();
+        const badgeClass = st === "LUNAS" ? "badge" : "badge badge-warn";
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${escapeHtml(item.id_iuran)}</strong></td>
+            <td>${escapeHtml(item.id_member)}</td>
+            <td>${escapeHtml(item.nama_member)}</td>
+            <td>${escapeHtml(item.periode_bln)}</td>
+            <td class="text-right"><strong>${escapeHtml(formatRupiah(item.nominal))}</strong></td>
+            <td><span class="${badgeClass}">${escapeHtml(item.status)}</span></td>
+            <td>${escapeHtml(item.tgl_bayar)}</td>
+            <td>${escapeHtml(item.keterangan)}</td>
+            <td>${escapeHtml(item.user_login)}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function filterTabel() {
+      const q = document.getElementById("inputCari").value.toLowerCase().trim();
+      const periode = document.getElementById("filterPeriode").value.trim();
+
+      const hasil = listIuranBulanan.filter(item => {
+        const cocokPeriode = !periode || String(item.periode_bln || "").trim() === periode;
+        const cocokTeks = !q ||
+          String(item.id_member || "").toLowerCase().includes(q) ||
+          String(item.nama_member || "").toLowerCase().includes(q) ||
+          String(item.periode_bln || "").toLowerCase().includes(q) ||
+          String(item.status || "").toLowerCase().includes(q) ||
+          String(item.keterangan || "").toLowerCase().includes(q) ||
+          String(item.user_login || "").toLowerCase().includes(q);
+        return cocokPeriode && cocokTeks;
+      });
+
+      renderTabel(hasil);
+    }
+
+    function bukaModalTambah() {
+      document.getElementById("formIuranBulanan").reset();
+      document.getElementById("ib_nama_member").value = "";
+      document.getElementById("ib_periode_bln").value = ambilBulanLokal();
+      document.getElementById("ib_tgl_bayar").value = formatTanggalLokal();
+      document.getElementById("ib_status").value = "LUNAS";
+      document.getElementById("modalIuran").classList.add("aktif");
+    }
+
+    function tutupModalTambah() {
+      document.getElementById("formIuranBulanan").reset();
+      document.getElementById("modalIuran").classList.remove("aktif");
+    }
+
+    async function simpanIuranBulanan(e) {
+      e.preventDefault();
+      const btnSimpan = document.getElementById("btnSimpan");
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+
+      const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+      const payload = {
+        action: "tambah_iuran_bulanan",
+        id_member: document.getElementById("ib_member").value.trim(),
+        nama_member: document.getElementById("ib_nama_member").value.trim(),
+        periode_bln: document.getElementById("ib_periode_bln").value.trim(),
+        nominal: Number(document.getElementById("ib_nominal").value),
+        status: document.getElementById("ib_status").value,
+        tgl_bayar: document.getElementById("ib_tgl_bayar").value,
+        keterangan: document.getElementById("ib_keterangan").value.trim(),
+        user_login: sesiAktif?.user || ""
+      };
+
+      try {
+        const res = await kirimDataMemberHub(payload);
+        if (res.status === "success") {
+          alert("Iuran bulanan berhasil disimpan!");
+          tutupModalTambah();
+          muatDataIuranBulanan();
+        } else {
+          alert("Gagal: " + (res.message || "Terjadi kesalahan."));
+        }
+      } catch (err) {
+        alert("Gagal mengirim data: " + err.message);
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Iuran";
+      }
+    }
+
+    const sesiAktifHalaman = cekSesiAtauRedirect();
+    if (sesiAktifHalaman) {
+      const bulanSekarang = ambilBulanLokal();
+      document.getElementById("filterPeriode").value = bulanSekarang;
+      muatDataIuranBulanan(bulanSekarang);
+    }
+  </script>
+</body>
+</html>

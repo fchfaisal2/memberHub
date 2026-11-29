@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Laporan &amp; Rekap Kas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-refresh {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-refresh:hover { background: #1d4ed8; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .sub-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 150px 175px 1fr auto;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .filter-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    .btn-reset {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-reset:hover { background: #e2e8f0; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-box {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .stat-box.masuk {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .stat-box.keluar {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .stat-box.saldo {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .stat-box.masuk .stat-value { color: #15803d; }
+    .stat-box.keluar .stat-value { color: #b91c1c; }
+    .stat-box.saldo .stat-value { color: #1d4ed8; }
+    .stat-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: bold;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+    .badge-in {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .badge-out {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 820px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+	.btn-print {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-print:hover { background: #1e293b; }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        color: #000000;
+      }
+      .container {
+        max-width: 100%;
+      }
+      .session-bar,
+      .top-actions,
+      .filter-row {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+        margin-bottom: 14px;
+        padding: 14px;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .table-wrap {
+        overflow: visible;
+      }
+      th, td {
+        padding: 7px 8px;
+        font-size: 12px;
+      }
+    }
+	.print-header {
+      display: none;
+    }
+
+    @media print {
+      .print-header {
+        display: block;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .print-brand {
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+      }
+      .print-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 12px;
+        color: #334155;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
+        &larr; Kembali ke Menu Utama
+      </button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-print" onclick="cetakLaporan()">
+          Cetak Laporan
+        </button>
+        <button type="button" class="btn-refresh" onclick="muatLaporan()">
+          Muat Ulang Laporan
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+	  <div id="printHeader" class="print-header">
+        <div class="print-brand">MemberHUB — LAPORAN KEUANGAN &amp; KAS KONGSI KEMATIAN MESJID DARUL JAMIL</div>
+        <div class="print-meta">
+          <span>Periode: <strong id="cetakPeriode">-</strong></span>
+          <span>Dicetak pada: <strong id="cetakTanggal">-</strong></span>
+          <span>Oleh: <strong id="cetakUser">-</strong></span>
+        </div>
+      </div>	
+      <h1 class="card-title">Rekap Kas &amp; Laporan Keuangan</h1>
+
+      <div class="filter-row">
+        <input
+          type="number"
+          id="filterTahun"
+          class="filter-input"
+          min="2000"
+          max="2099"
+          placeholder="Tahun (mis. 2026)"
+          onchange="muatLaporan()"
+        />
+        <input
+          type="month"
+          id="filterBulan"
+          class="filter-input"
+          title="Filter bulan spesifik (opsional)"
+          onchange="hitungDanRenderLaporan()"
+        />
+        <input
+          type="text"
+          id="inputCari"
+          class="filter-input"
+          placeholder="Cari nama member, tipe, atau keterangan..."
+          oninput="hitungDanRenderLaporan()"
+        />
+        <button type="button" class="btn-reset" onclick="tampilkanSemuaPeriode()">Semua Periode</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box masuk">
+          <div class="stat-label">Total Iuran Bulanan</div>
+          <div class="stat-value" id="totalIuranBulanan">Rp 0</div>
+          <div class="stat-meta" id="countIuranBulanan">0 transaksi</div>
+        </div>
+
+        <div class="stat-box masuk">
+          <div class="stat-label">Total Iuran Tahunan</div>
+          <div class="stat-value" id="totalIuranTahunan">Rp 0</div>
+          <div class="stat-meta" id="countIuranTahunan">0 transaksi</div>
+        </div>
+
+        <div class="stat-box keluar">
+          <div class="stat-label">Total Penggunaan Dana</div>
+          <div class="stat-value" id="totalPenggunaanDana">Rp 0</div>
+          <div class="stat-meta" id="countPenggunaanDana">0 transaksi</div>
+        </div>
+
+        <div class="stat-box saldo">
+          <div class="stat-label">Saldo Kas</div>
+          <div class="stat-value" id="saldoKas">Rp 0</div>
+          <div class="stat-meta">Iuran Bulanan + Tahunan - Penggunaan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sub-title">Rincian Penggunaan Dana per Tipe</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipe Penggunaan Dana</th>
+              <th style="text-align:right;">Jumlah Transaksi</th>
+              <th style="text-align:right;">Total Nominal</th>
+            </tr>
+          </thead>
+          <tbody id="tabelRekapTipe">
+            <tr><td colspan="3" style="text-align:center;">Memuat rincian tipe...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sub-title">Daftar Transaksi (Iuran Masuk &amp; Penggunaan Dana Keluar)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Rincian / Keterangan</th>
+              <th style="text-align:right;">Masuk</th>
+              <th style="text-align:right;">Keluar</th>
+            </tr>
+          </thead>
+          <tbody id="tabelTransaksi">
+            <tr><td colspan="5" style="text-align:center;">Memuat data transaksi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    let rawBulanan = [];
+    let rawTahunan = [];
+    let rawPenggunaan = [];
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatRupiah(angka) {
+      const n = Number(angka) || 0;
+      if (typeof formatAngka === "function") {
+        return "Rp " + formatAngka(n);
+      }
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    function ambilTahunLokal() {
+      const tgl = typeof formatTanggalLokal === "function" ? formatTanggalLokal() : "";
+      return tgl ? tgl.slice(0, 4) : "";
+    }
+
+    async function ambilEndpoint(action, extraParams = {}) {
+      if (typeof CONFIG !== "undefined" && CONFIG.API_URL) {
+        const url = new URL(CONFIG.API_URL);
+        url.searchParams.set("action", action);
+        Object.keys(extraParams).forEach(k => {
+          const val = extraParams[k];
+          if (val !== undefined && val !== null && String(val).trim() !== "") {
+            url.searchParams.set(k, String(val).trim());
+          }
+        });
+        const resp = await fetch(url.toString());
+        return await resp.json();
+      }
+      return await muatDataMemberHub(action);
+    }
+
+    async function muatLaporan() {
+      const tahunVal = String(document.getElementById("filterTahun").value || "").trim();
+      const tbodyTrx = document.getElementById("tabelTransaksi");
+      const tbodyTipe = document.getElementById("tabelRekapTipe");
+
+      tbodyTrx.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data laporan...</td></tr>';
+      tbodyTipe.innerHTML = '<tr><td colspan="3" style="text-align:center;">Memuat rincian tipe...</td></tr>';
+
+      try {
+        const paramsTahunan = tahunVal ? { periode_thn: tahunVal } : {};
+        const paramsBulanan = tahunVal ? { periode_bln: "all" } : {};
+        const paramsPenggunaan = tahunVal ? { periode_bln: "all" } : {};
+
+        const [resBulanan, resTahunan, resPenggunaan] = await Promise.all([
+          ambilEndpoint("get_iuran_bulanan", paramsBulanan),
+          ambilEndpoint("get_iuran_tahunan", paramsTahunan),
+          ambilEndpoint("get_penggunaan_dana", paramsPenggunaan)
+        ]);
+
+        if (resBulanan.status !== "success") {
+          throw new Error(resBulanan.message || "Gagal memuat iuran bulanan.");
+        }
+        if (resTahunan.status !== "success") {
+          throw new Error(resTahunan.message || "Gagal memuat iuran tahunan.");
+        }
+        if (resPenggunaan.status !== "success") {
+          throw new Error(resPenggunaan.message || "Gagal memuat penggunaan dana.");
+        }
+
+        rawBulanan = Array.isArray(resBulanan.iuran_bulanan) ? resBulanan.iuran_bulanan : [];
+        rawTahunan = Array.isArray(resTahunan.iuran_tahunan) ? resTahunan.iuran_tahunan : [];
+        rawPenggunaan = Array.isArray(resPenggunaan.penggunaan_dana) ? resPenggunaan.penggunaan_dana : [];
+
+        hitungDanRenderLaporan();
+      } catch (err) {
+        const msg = escapeHtml(err.message);
+        tbodyTrx.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Gagal memuat: ${msg}</td></tr>`;
+        tbodyTipe.innerHTML = `<tr><td colspan="3" style="color:red; text-align:center;">Gagal memuat: ${msg}</td></tr>`;
+      }
+    }
+
+    function tampilkanSemuaPeriode() {
+      document.getElementById("filterTahun").value = "";
+      document.getElementById("filterBulan").value = "";
+      muatLaporan();
+    }
+
+    function cocokFilterPeriode(tglStr, periodeBlnStr, periodeThnStr) {
+      const tahunFilter = String(document.getElementById("filterTahun").value || "").trim();
+      const bulanFilter = String(document.getElementById("filterBulan").value || "").trim();
+
+      const tglBersih = String(tglStr || "").trim();
+      const blnBersih = String(periodeBlnStr || "").trim() || (tglBersih.length >= 7 ? tglBersih.slice(0, 7) : "");
+      const thnBersih = String(periodeThnStr || "").trim() || (blnBersih.length >= 4 ? blnBersih.slice(0, 4) : (tglBersih.length >= 4 ? tglBersih.slice(0, 4) : ""));
+
+      if (bulanFilter && blnBersih !== bulanFilter) return false;
+      if (tahunFilter && thnBersih !== tahunFilter) return false;
+      return true;
+    }
+
+    function hitungDanRenderLaporan() {
+      const q = String(document.getElementById("inputCari").value || "").toLowerCase().trim();
+      const transaksiGabung = [];
+
+      let sumBulanan = 0;
+      let cntBulanan = 0;
+
+      rawBulanan.forEach(item => {
+        if (!cocokFilterPeriode(item.tgl_bayar, item.periode_bln, "")) return;
+        const nominal = Number(item.nominal) || 0;
+        const ket = [item.nama_member, item.id_member, item.periode_bln, item.keterangan].filter(Boolean).join(" - ");
+        if (q && !ket.toLowerCase().includes(q) && !"iuran bulanan".includes(q)) return;
+
+        sumBulanan += nominal;
+        cntBulanan += 1;
+        transaksiGabung.push({
+          tgl: String(item.tgl_bayar || item.periode_bln || "").trim(),
+          jenis: "IURAN BULANAN",
+          arah: "masuk",
+          rincian: ket || "IURAN BULANAN",
+          masuk: nominal,
+          keluar: 0
+        });
+      });
+
+      let sumTahunan = 0;
+      let cntTahunan = 0;
+
+      rawTahunan.forEach(item => {
+        if (!cocokFilterPeriode(item.tgl_bayar, "", item.periode_thn)) return;
+        const nominal = Number(item.nominal) || 0;
+        const ket = [item.nama_member, item.id_member, item.periode_thn, item.keterangan].filter(Boolean).join(" - ");
+        if (q && !ket.toLowerCase().includes(q) && !"iuran tahunan".includes(q)) return;
+
+        sumTahunan += nominal;
+        cntTahunan += 1;
+        transaksiGabung.push({
+          tgl: String(item.tgl_bayar || item.periode_thn || "").trim(),
+          jenis: "IURAN TAHUNAN",
+          arah: "masuk",
+          rincian: ket || "IURAN TAHUNAN",
+          masuk: nominal,
+          keluar: 0
+        });
+      });
+
+      let sumPenggunaan = 0;
+      let cntPenggunaan = 0;
+      const rekapTipe = {};
+
+      rawPenggunaan.forEach(item => {
+        if (!cocokFilterPeriode(item.tgl_pakai, item.periode_bln, "")) return;
+        const nominal = Number(item.nominal) || 0;
+        const tipe = String(item.tipe || "LAINNYA").trim() || "LAINNYA";
+        const ket = [tipe, item.keterangan, item.penanggung_jawab].filter(Boolean).join(" - ");
+        if (q && !ket.toLowerCase().includes(q) && !"penggunaan dana".includes(q)) return;
+
+        sumPenggunaan += nominal;
+        cntPenggunaan += 1;
+
+        if (!rekapTipe[tipe]) {
+          rekapTipe[tipe] = { tipe, jumlah: 0, total: 0 };
+        }
+        rekapTipe[tipe].jumlah += 1;
+        rekapTipe[tipe].total += nominal;
+
+        transaksiGabung.push({
+          tgl: String(item.tgl_pakai || item.periode_bln || "").trim(),
+          jenis: "PENGGUNAAN DANA",
+          arah: "keluar",
+          rincian: ket || tipe,
+          masuk: 0,
+          keluar: nominal
+        });
+      });
+
+      const saldo = sumBulanan + sumTahunan - sumPenggunaan;
+
+      document.getElementById("totalIuranBulanan").textContent = formatRupiah(sumBulanan);
+      document.getElementById("countIuranBulanan").textContent = `${cntBulanan} transaksi`;
+
+      document.getElementById("totalIuranTahunan").textContent = formatRupiah(sumTahunan);
+      document.getElementById("countIuranTahunan").textContent = `${cntTahunan} transaksi`;
+
+      document.getElementById("totalPenggunaanDana").textContent = formatRupiah(sumPenggunaan);
+      document.getElementById("countPenggunaanDana").textContent = `${cntPenggunaan} transaksi`;
+
+      document.getElementById("saldoKas").textContent = formatRupiah(saldo);
+
+      renderTabelTipe(Object.values(rekapTipe));
+      renderTabelTransaksi(transaksiGabung);
+    }
+
+    function renderTabelTipe(daftarTipe) {
+      const tbody = document.getElementById("tabelRekapTipe");
+      if (!daftarTipe.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Tidak ada data penggunaan dana pada periode ini.</td></tr>';
+        return;
+      }
+
+      daftarTipe.sort((a, b) => b.total - a.total);
+      tbody.innerHTML = daftarTipe.map(row => `
+        <tr>
+          <td><strong>${escapeHtml(row.tipe)}</strong></td>
+          <td class="num">${escapeHtml(row.jumlah)}</td>
+          <td class="num">${escapeHtml(formatRupiah(row.total))}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderTabelTransaksi(daftar) {
+      const tbody = document.getElementById("tabelTransaksi");
+      if (!daftar.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Tidak ada transaksi yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      daftar.sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)));
+      tbody.innerHTML = daftar.map(trx => {
+        const badge = trx.arah === "masuk"
+          ? `<span class="badge-in">${escapeHtml(trx.jenis)}</span>`
+          : `<span class="badge-out">${escapeHtml(trx.jenis)}</span>`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(trx.tgl)}</td>
+            <td>${badge}</td>
+            <td>${escapeHtml(trx.rincian)}</td>
+            <td class="num">${trx.masuk > 0 ? escapeHtml(formatRupiah(trx.masuk)) : "-"}</td>
+            <td class="num">${trx.keluar > 0 ? escapeHtml(formatRupiah(trx.keluar)) : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+	
+	function formatLabelPeriodeCetak() {
+      const bulan = String(document.getElementById("filterBulan")?.value || "").trim();
+      const tahun = String(document.getElementById("filterTahun")?.value || "").trim();
+      const kataKunci = String(document.getElementById("inputCari")?.value || "").trim();
+
+      let periode = "Semua Periode";
+      if (bulan) {
+        periode = `Bulan ${bulan}`;
+      } else if (tahun) {
+        periode = `Tahun ${tahun}`;
+      }
+
+      if (kataKunci) {
+        periode += ` (Filter: "${kataKunci}")`;
+      }
+      return periode;
+    }
+
+    function formatWaktuCetakSekarang() {
+      const tglLokal = typeof formatTanggalLokal === "function" ? formatTanggalLokal() : "";
+      const sekarang = new Date();
+      const jam = String(sekarang.getHours()).padStart(2, "0");
+      const menit = String(sekarang.getMinutes()).padStart(2, "0");
+      const tanggal = tglLokal || sekarang.toISOString().slice(0, 10);
+      return `${tanggal} ${jam}:${menit}`;
+    }
+
+    function cetakLaporan() {
+      const judulAsli = document.title;
+      const labelPeriode = formatLabelPeriodeCetak();
+      const waktuCetak = formatWaktuCetakSekarang();
+      const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+      const userCetak = sesiAktif?.user || document.getElementById("label_user_aktif")?.textContent || "-";
+
+      document.getElementById("cetakPeriode").textContent = labelPeriode;
+      document.getElementById("cetakTanggal").textContent = waktuCetak;
+      document.getElementById("cetakUser").textContent = userCetak;
+
+      document.title = `Laporan Kas MemberHub - ${labelPeriode}`;
+      window.print();
+      document.title = judulAsli;
+    }
+
+    const sesiAktifHalaman = cekSesiAtauRedirect();
+    if (sesiAktifHalaman) {
+      document.getElementById("filterTahun").value = ambilTahunLokal();
+      muatLaporan();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Login Pengelola</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .login-wrapper {
+      width: 100%;
+      max-width: 380px;
+      padding: 20px;
+    }
+    .card-login {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .brand-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+    }
+    .brand-subtitle {
+      margin: 0 0 24px;
+      font-size: 13px;
+      text-align: center;
+      color: #64748b;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #334155;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-group input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .btn-login {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #2563eb;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s ease;
+    }
+    .btn-login:hover {
+      background: #1d4ed8;
+    }
+    .btn-login:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .pesan-status {
+      margin-top: 16px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .text-sukses {
+      color: #16a34a;
+      font-weight: bold;
+    }
+    .text-gagal {
+      color: #dc2626;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="card-login">
+      <h1 class="brand-title">MemberHUB</h1>
+      <p class="brand-subtitle">Kongsi Kematian Mesjid Darul Jamil</p>
+
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="input_user">Username</label>
+          <input type="text" id="input_user" autocomplete="username" placeholder="Masukkan username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="input_pswd">Password</label>
+          <input type="password" id="input_pswd" autocomplete="current-password" placeholder="Masukkan password" required />
+        </div>
+
+        <button type="submit" id="btnLogin" class="btn-login">Masuk Sesi</button>
+      </form>
+
+      <div id="pesanStatus" class="pesan-status"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    // Jika sudah ada sesi aktif yang valid, langsung alihkan ke menu.html
+    const sesiAktif = ambilSesiMemberHub();
+    if (sesiAktif && sesiAktif.loggedIn) {
+      window.location.href = MH_CONFIG.MENU_PAGE;
+    }
+
+    document.getElementById("formLogin").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const userVal = document.getElementById("input_user").value.trim();
+      const pswdVal = document.getElementById("input_pswd").value.trim();
+      const statusEl = document.getElementById("pesanStatus");
+      const btnEl = document.getElementById("btnLogin");
+
+      if (!userVal || !pswdVal) {
+        statusEl.className = "pesan-status text-gagal";
+        statusEl.textContent = "Username dan password wajib diisi.";
+        return;
+      }
+
+      statusEl.className = "pesan-status";
+      statusEl.textContent = "Memeriksa kredensial...";
+      btnEl.disabled = true;
+
+      try {
+        const payload = {
+          action: "login",
+          user: userVal,
+          pswd: pswdVal
+        };
+
+        const hasil = await kirimDataMemberHub(payload);
+
+        if (hasil.status === "success" || hasil.loggedIn === true) {
+          statusEl.className = "pesan-status text-sukses";
+          statusEl.textContent = "Login berhasil! Mengalihkan...";
+
+          const objekSesi = {
+            loggedIn: true,
+            user: hasil.user || userVal,
+            role: hasil.role || "Operator",
+            loginAt: new Date().toISOString()
+          };
+
+          // Simpan sesi ke sessionStorage & localStorage agar sinkron dengan auth.js
+          sessionStorage.setItem(MH_CONFIG.STORAGE_SESSION, JSON.stringify(objekSesi));
+          localStorage.setItem(MH_CONFIG.STORAGE_SESSION, JSON.stringify(objekSesi));
+          localStorage.setItem(MH_CONFIG.STORAGE_USER, objekSesi.user);
+
+          setTimeout(() => {
+            window.location.href = MH_CONFIG.MENU_PAGE;
+          }, 600);
+        } else {
+          statusEl.className = "pesan-status text-gagal";
+          statusEl.textContent = hasil.message || "Username atau password salah.";
+        }
+      } catch (err) {
+        console.error("Gagal melakukan login:", err);
+        statusEl.className = "pesan-status text-gagal";
+        statusEl.textContent = "Gagal terhubung ke server. Periksa koneksi internet.";
+      } finally {
+        btnEl.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

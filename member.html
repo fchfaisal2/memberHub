@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Data Member</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-add {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-add:hover { background: #1d4ed8; }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-box:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .table-responsive { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    tr:hover { background: #f8fafc; }
+
+    .aksi-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .btn-edit {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-edit:hover { background: #b45309; }
+    .btn-delete {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-delete:hover { background: #b91c1c; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal.aktif { display: flex; }
+    .modal-content {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .modal-header {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-cancel {
+      background: #94a3b8;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">&larr; Kembali ke Menu</button>
+      <button type="button" class="btn-add" onclick="bukaModalTambah()">+ Tambah Anggota</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:18px;">Daftar Anggota MemberHub</h2>
+      <input type="text" id="inputCari" class="search-box" placeholder="Cari berdasarkan nama, alamat, no. telp, atau no. KK..." oninput="filterTabel()" />
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Member</th>
+              <th>Alamat</th>
+              <th>No. Telp</th>
+              <th>No. KK</th>
+              <th>Gender</th>
+              <th>Tgl Masuk</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody">
+            <tr><td colspan="8" style="text-align:center;">Memuat data member...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Member -->
+  <div id="modalMember" class="modal">
+    <div class="modal-content">
+      <div id="modalMemberJudul" class="modal-header">Tambah Anggota Baru</div>
+      <form id="formMember" onsubmit="simpanMember(event)">
+        <input type="hidden" id="m_id_member" />
+
+        <div class="form-group">
+          <label for="m_nama">Nama Anggota</label>
+          <input type="text" id="m_nama" required placeholder="Contoh: FCH FAISAL" />
+        </div>
+        <div class="form-group">
+          <label for="m_alamat">Alamat</label>
+          <input type="text" id="m_alamat" required placeholder="Contoh: MARANSI GG 6" />
+        </div>
+        <div class="form-group">
+          <label for="m_telp">No. Telp</label>
+          <input type="text" id="m_telp" required placeholder="Contoh: 81266996666" />
+        </div>
+        <div class="form-group">
+          <label for="m_nokk">No. Kartu Keluarga</label>
+          <input type="text" id="m_nokk" required placeholder="Contoh: 1372-0987" />
+        </div>
+        <div class="form-group">
+          <label for="m_gender">Gender</label>
+          <select id="m_gender">
+            <option value="PRIA">PRIA</option>
+            <option value="WANITA">WANITA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="m_tglmasuk">Tanggal Masuk</label>
+          <input type="date" id="m_tglmasuk" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="tutupModalMember()">Batal</button>
+          <button type="submit" id="btnSimpan" class="btn-add">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    let listMember = [];
+    let modeEdit = false;
+
+    async function muatDataMember() {
+      const tbody = document.getElementById("tabelBody");
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat data member...</td></tr>';
+      try {
+        const res = await muatDataMemberHub("get_members");
+        if (res.status === "success") {
+          listMember = res.members || [];
+          filterTabel();
+        } else {
+          tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderTabel(data) {
+      const tbody = document.getElementById("tabelBody");
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Tidak ada data member.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      data.forEach(m => {
+        const idAman = String(m.id_member || "").replace(/'/g, "\\'");
+        const namaAman = String(m.nama_member || "").replace(/'/g, "\\'");
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${escapeHtml(m.id_member)}</strong></td>
+            <td>${escapeHtml(m.nama_member)}</td>
+            <td>${escapeHtml(m.alamat)}</td>
+            <td>${escapeHtml(m.telp)}</td>
+            <td>${escapeHtml(m.no_kk)}</td>
+            <td>${escapeHtml(m.gender)}</td>
+            <td>${escapeHtml(m.tgl_masuk)}</td>
+            <td>
+              <div class="aksi-group">
+                <button type="button" class="btn-edit" onclick="bukaModalEdit('${idAman}')">Edit</button>
+                <button type="button" class="btn-delete" onclick="hapusMember('${idAman}', '${namaAman}')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function filterTabel() {
+      const q = document.getElementById("inputCari").value.toLowerCase().trim();
+      const hasil = listMember.filter(m =>
+        String(m.id_member || "").toLowerCase().includes(q) ||
+        String(m.nama_member || "").toLowerCase().includes(q) ||
+        String(m.alamat || "").toLowerCase().includes(q) ||
+        String(m.telp || "").toLowerCase().includes(q) ||
+        String(m.no_kk || "").toLowerCase().includes(q)
+      );
+      renderTabel(hasil);
+    }
+
+    function bukaModalTambah() {
+      modeEdit = false;
+      document.getElementById("modalMemberJudul").textContent = "Tambah Member Baru";
+      document.getElementById("formMember").reset();
+      document.getElementById("m_id_member").value = "";
+      document.getElementById("m_tglmasuk").value = formatTanggalLokal();
+      document.getElementById("modalMember").classList.add("aktif");
+    }
+
+    function bukaModalEdit(idMember) {
+      const member = listMember.find(item => String(item.id_member).trim() === String(idMember).trim());
+      if (!member) {
+        alert("Data member tidak ditemukan.");
+        return;
+      }
+
+      modeEdit = true;
+      document.getElementById("modalMemberJudul").textContent = `Edit Member (ID: ${member.id_member})`;
+      document.getElementById("m_id_member").value = member.id_member || "";
+      document.getElementById("m_nama").value = member.nama_member || "";
+      document.getElementById("m_alamat").value = member.alamat || "";
+      document.getElementById("m_telp").value = member.telp || "";
+      document.getElementById("m_nokk").value = member.no_kk || "";
+      document.getElementById("m_gender").value = (member.gender || "PRIA").toUpperCase() === "WANITA" ? "WANITA" : "PRIA";
+      document.getElementById("m_tglmasuk").value = member.tgl_masuk || formatTanggalLokal();
+      document.getElementById("modalMember").classList.add("aktif");
+    }
+
+    function tutupModalMember() {
+      document.getElementById("formMember").reset();
+      document.getElementById("m_id_member").value = "";
+      document.getElementById("modalMember").classList.remove("aktif");
+    }
+
+    async function simpanMember(e) {
+      e.preventDefault();
+      const btnSimpan = document.getElementById("btnSimpan");
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+
+      const idEdit = document.getElementById("m_id_member").value.trim();
+      const payload = {
+        action: modeEdit ? "update_member" : "tambah_member",
+        id_member: modeEdit ? idEdit : undefined,
+        nama_member: document.getElementById("m_nama").value.trim(),
+        alamat: document.getElementById("m_alamat").value.trim(),
+        telp: document.getElementById("m_telp").value.trim(),
+        no_kk: document.getElementById("m_nokk").value.trim(),
+        gender: document.getElementById("m_gender").value,
+        tgl_masuk: document.getElementById("m_tglmasuk").value
+      };
+
+      try {
+        const res = await kirimDataMemberHub(payload);
+        if (res.status === "success") {
+          alert(modeEdit ? "Data member berhasil diperbarui!" : "Member berhasil ditambahkan!");
+          tutupModalMember();
+          muatDataMember();
+        } else {
+          alert("Gagal: " + (res.message || "Terjadi kesalahan."));
+        }
+      } catch (err) {
+        alert("Gagal mengirim data: " + err.message);
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Data";
+      }
+    }
+
+    async function hapusMember(idMember, namaMember) {
+      const konfirmasi = confirm(`Hapus member "${namaMember || "-"}" (ID: ${idMember}) dari sheet Member?`);
+      if (!konfirmasi) return;
+
+      try {
+        const res = await kirimDataMemberHub({
+          action: "hapus_member",
+          id_member: idMember
+        });
+        if (res.status === "success") {
+          alert("Data member berhasil dihapus.");
+          muatDataMember();
+        } else {
+          alert("Gagal menghapus: " + (res.message || "Terjadi kesalahan."));
+        }
+      } catch (err) {
+        alert("Gagal mengirim permintaan hapus: " + err.message);
+      }
+    }
+
+    const sesi = cekSesiAtauRedirect();
+    if (sesi) {
+      muatDataMember();
+    }
+  </script>
+</body>
+</html>

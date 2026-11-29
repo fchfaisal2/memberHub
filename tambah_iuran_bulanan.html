@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Catat Iuran Bulanan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      margin: 0 0 18px;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .form-group input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .btn-cancel {
+      background: #94a3b8;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-submit {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-submit:hover { background: #1d4ed8; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('iuran_bulanan.html')">
+        &larr; Kembali ke Riwayat Iuran Bulanan
+      </button>
+    </div>
+
+    <div class="card">
+      <h1 class="card-title">Catat Iuran Bulanan</h1>
+
+      <form id="formIuranBulanan" onsubmit="simpanIuranBulanan(event)">
+        <div class="form-group">
+          <label for="cari_member">Cari &amp; Pilih Member</label>
+          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <input
+              type="text"
+              id="cari_member"
+              placeholder="Ketik nama atau ID member..."
+              oninput="filterDaftarMember()"
+              style="flex: 1;"
+            />
+            <button
+              type="button"
+              onclick="resetFilterMember()"
+              style="padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: bold; font-size: 12px; cursor: pointer;"
+            >
+              Reset
+            </button>
+          </div>
+          <select id="ib_member" required onchange="sinkronNamaMember()">
+            <option value="">-- Memuat daftar member --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ib_nama_member">Nama Member</label>
+          <input type="text" id="ib_nama_member" required readonly placeholder="Otomatis terisi dari member" />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_periode_bln">Periode Bulan (periode_bln)</label>
+          <input type="month" id="ib_periode_bln" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_nominal">Nominal (Rp)</label>
+          <input type="number" id="ib_nominal" min="1" step="1" value="15000" required placeholder="Contoh: 15000" />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_status">Status</label>
+          <select id="ib_status">
+            <option value="LUNAS">LUNAS</option>
+            <option value="CICIL">CICIL</option>
+            <option value="BELUM LUNAS">BELUM LUNAS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ib_tgl_bayar">Tanggal Bayar</label>
+          <input type="date" id="ib_tgl_bayar" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ib_keterangan">Keterangan</label>
+          <input type="text" id="ib_keterangan" placeholder="Contoh: IURAN BULAN NOVEMBER" />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="return bukaHalaman('iuran_bulanan.html')">Batal</button>
+          <button type="submit" id="btnSimpan" class="btn-submit">Simpan Iuran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+	let listIuranBulanan = [];
+	let masterMembers = [];
+  
+    function ambilBulanLokal() {
+      const tgl = formatTanggalLokal();
+      return tgl ? tgl.slice(0, 7) : "";
+    }
+
+    function ambilNamaMemberObj(m) {
+      return String(
+        m?.nama_member ??
+        m?.["nama member"] ??
+        m?.nama ??
+        ""
+      ).trim();
+    }
+
+    function ambilIdMemberObj(m) {
+      return String(
+        m?.id_member ??
+        m?.["id member"] ??
+        m?.id ??
+        ""
+      ).trim();
+    }
+
+    
+    function renderOpsiMember(daftar, pilihOtomatisJikaSatu = false) {
+      const select = document.getElementById("ib_member");
+      const inputNama = document.getElementById("ib_nama_member");
+
+      if (!Array.isArray(daftar) || daftar.length === 0) {
+        select.innerHTML = '<option value="">-- Member tidak ditemukan --</option>';
+        inputNama.value = "";
+        return;
+      }
+
+      select.innerHTML = '<option value="">-- Pilih Member (' + daftar.length + ') --</option>';
+      daftar.forEach(m => {
+        const id = ambilIdMemberObj(m);
+        const nama = ambilNamaMemberObj(m);
+        if (!id && !nama) return;
+
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = nama ? `${id} - ${nama}` : id;
+        opt.dataset.nama = nama;
+        select.appendChild(opt);
+      });
+
+      if (pilihOtomatisJikaSatu && daftar.length === 1) {
+        select.selectedIndex = 1;
+        sinkronNamaMember();
+      } else {
+        inputNama.value = "";
+      }
+    }
+
+    function filterDaftarMember() {
+      const q = String(document.getElementById("cari_member").value || "").toLowerCase().trim();
+      if (!q) {
+        renderOpsiMember(masterMembers, false);
+        return;
+      }
+
+      const hasil = masterMembers.filter(m => {
+        const id = ambilIdMemberObj(m).toLowerCase();
+        const nama = ambilNamaMemberObj(m).toLowerCase();
+        return id.includes(q) || nama.includes(q);
+      });
+
+      renderOpsiMember(hasil, true);
+    }
+
+    function resetFilterMember() {
+      document.getElementById("cari_member").value = "";
+      renderOpsiMember(masterMembers, false);
+    }
+
+    async function muatMasterMember() {
+      const select = document.getElementById("ib_member");
+      const inputNama = document.getElementById("ib_nama_member");
+      select.innerHTML = '<option value="">-- Memuat daftar member --</option>';
+      inputNama.value = "";
+
+      try {
+        const res = await muatDataMemberHub("get_members");
+        const members = Array.isArray(res?.members)
+          ? res.members
+          : (Array.isArray(res?.data) ? res.data : []);
+
+        if (res?.status === "success" && members.length > 0) {
+          masterMembers = members;
+          renderOpsiMember(masterMembers, false);
+        } else if (res?.status === "success") {
+          masterMembers = [];
+          select.innerHTML = '<option value="">Belum ada data member</option>';
+        } else {
+          select.innerHTML = '<option value="">Gagal memuat member</option>';
+          alert("Gagal memuat member: " + (res?.message || "Respon tidak valid"));
+        }
+      } catch (err) {
+        select.innerHTML = '<option value="">Gagal memuat member</option>';
+        alert("Error memuat member: " + err.message);
+      }
+    }
+
+    function sinkronNamaMember() {
+      const select = document.getElementById("ib_member");
+      const inputNama = document.getElementById("ib_nama_member");
+      const terpilih = select.options[select.selectedIndex];
+      inputNama.value = terpilih ? (terpilih.dataset.nama || "") : "";
+    }
+
+    function sinkronNamaMember() {
+      const select = document.getElementById("ib_member");
+      const terpilih = select.options[select.selectedIndex];
+      document.getElementById("ib_nama_member").value = terpilih?.dataset?.nama || "";
+    }
+	
+	// 1. SELIPKAN DI SINI: fungsi muat riwayat & cek duplikat
+    async function muatRiwayatIuranBulanan() {
+      try {
+        const res = await muatDataMemberHub("get_iuran_bulanan");
+        if (res.status === "success") {
+          listIuranBulanan = res.iuran_bulanan || [];
+        }
+      } catch (err) {
+        console.warn("Gagal memuat riwayat iuran bulanan untuk cek duplikat:", err);
+      }
+    }
+
+    function sudahTerdataPeriodeBulan(idMember, periodeBln) {
+      return listIuranBulanan.some(item =>
+        String(item.id_member || "").trim() === String(idMember || "").trim() &&
+        String(item.periode_bln || "").trim() === String(periodeBln || "").trim()
+      );
+    }
+
+    async function simpanIuranBulanan(e) {
+      e.preventDefault();
+
+      // 2. SELIPKAN DI SINI: cek sebelum mengirim data ke server
+      const idMember = document.getElementById("ib_member").value.trim();
+      const namaMember = document.getElementById("ib_nama_member").value.trim();
+      const periodeBln = document.getElementById("ib_periode_bln").value.trim();
+
+      if (sudahTerdataPeriodeBulan(idMember, periodeBln)) {
+        alert(`Ditolak: ${namaMember || "Anggota"} (ID: ${idMember}) sudah terdata pada periode ${periodeBln}.`);
+        return;
+      }
+
+      const btnSimpan = document.getElementById("btnSimpan");
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+
+      const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+      const payload = {
+        action: "tambah_iuran_bulanan",
+        id_member: idMember,
+        nama_member: namaMember,
+        periode_bln: periodeBln,
+        nominal: Number(document.getElementById("ib_nominal").value),
+        status: document.getElementById("ib_status").value,
+        tgl_bayar: document.getElementById("ib_tgl_bayar").value,
+        keterangan: document.getElementById("ib_keterangan").value.trim(),
+        user_login: sesiAktif?.user || ""
+      };
+
+      try {
+        const res = await kirimDataMemberHub(payload);
+        if (res.status === "success") {
+          alert("Iuran bulanan berhasil disimpan!");
+          bukaHalaman("iuran_bulanan.html");
+        } else {
+          alert("Gagal: " + (res.message || "Terjadi kesalahan."));
+        }
+      } catch (err) {
+        alert("Gagal mengirim data: " + err.message);
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Iuran";
+      }
+    }
+
+    const sesiAktifHalaman = cekSesiAtauRedirect();
+    if (sesiAktifHalaman) {
+      document.getElementById("ib_periode_bln").value = ambilBulanLokal();
+      document.getElementById("ib_tgl_bayar").value = formatTanggalLokal();
+      muatMasterMember();
+      muatRiwayatIuranBulanan();
+    }
+  </script>
+</body>
+</html>

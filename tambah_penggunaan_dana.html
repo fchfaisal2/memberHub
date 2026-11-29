@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Catat Penggunaan Dana</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      margin: 0 0 18px;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .form-group input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .btn-cancel {
+      background: #94a3b8;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-submit {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-submit:hover { background: #1d4ed8; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('penggunaan_dana.html')">
+        &larr; Kembali ke Riwayat Penggunaan Dana
+      </button>
+    </div>
+
+    <div class="card">
+      <h1 class="card-title">Catat Penggunaan Dana</h1>
+
+      <form id="formPenggunaanDana" onsubmit="simpanPenggunaanDana(event)">
+        <div class="form-group">
+          <label for="pd_tgl_pakai">Tanggal Pakai</label>
+          <input type="date" id="pd_tgl_pakai" required onchange="sinkronPeriodeDariTanggal()" />
+        </div>
+
+        <div class="form-group">
+          <label for="pd_periode_bln">Periode Bulan (periode_bln)</label>
+          <input type="month" id="pd_periode_bln" required readonly />
+        </div>
+
+        <div class="form-group">
+          <label for="pd_tipe">Tipe Penggunaan Dana</label>
+          <select id="pd_tipe" required>
+            <option value="">-- Memuat tipe penggunaan dana --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="pd_nominal">Nominal (Rp)</label>
+          <input type="number" id="pd_nominal" min="1" step="1" required placeholder="Contoh: 250000" />
+        </div>
+
+        <div class="form-group">
+          <label for="pd_penanggung_jawab">Penanggung Jawab</label>
+          <input type="text" id="pd_penanggung_jawab" placeholder="Contoh: AHMAD FAUZI" />
+        </div>
+
+        <div class="form-group">
+          <label for="pd_keterangan">Keterangan</label>
+          <input type="text" id="pd_keterangan" required placeholder="Contoh: PEMBELIAN PERLENGKAPAN" />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="return bukaHalaman('penggunaan_dana.html')">Batal</button>
+          <button type="submit" id="btnSimpan" class="btn-submit">Simpan Penggunaan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    function sinkronPeriodeDariTanggal() {
+      const tgl = String(document.getElementById("pd_tgl_pakai").value || "").trim();
+      document.getElementById("pd_periode_bln").value = tgl.length >= 7 ? tgl.slice(0, 7) : "";
+    }
+
+    async function muatTipePenggunaanDana() {
+      const select = document.getElementById("pd_tipe");
+      select.innerHTML = '<option value="">-- Memuat tipe penggunaan dana --</option>';
+
+      try {
+        const res = await muatDataMemberHub("get_tipe_penggunaan_dana");
+        const list = Array.isArray(res?.tipe_penggunaan_dana) ? res.tipe_penggunaan_dana : [];
+
+        if (res?.status === "success" && list.length > 0) {
+          select.innerHTML = '<option value="">-- Pilih Tipe Penggunaan Dana --</option>';
+          list.forEach(item => {
+            const tipe = String(item.tipe || "").trim();
+            if (!tipe) return;
+            const opt = document.createElement("option");
+            opt.value = tipe;
+            opt.textContent = tipe;
+            select.appendChild(opt);
+          });
+        } else if (res?.status === "success") {
+          select.innerHTML = '<option value="">Belum ada data di tab TipePenggunaanDana</option>';
+        } else {
+          select.innerHTML = '<option value="">Gagal memuat tipe</option>';
+          alert("Gagal memuat tipe: " + (res?.message || "Respon tidak valid"));
+        }
+      } catch (err) {
+        select.innerHTML = '<option value="">Gagal memuat tipe</option>';
+        alert("Error memuat tipe: " + err.message);
+      }
+    }
+
+    async function simpanPenggunaanDana(e) {
+      e.preventDefault();
+      const btnSimpan = document.getElementById("btnSimpan");
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+
+      const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+      const tglPakai = document.getElementById("pd_tgl_pakai").value.trim();
+      const periodeBln = document.getElementById("pd_periode_bln").value.trim() || tglPakai.slice(0, 7);
+
+      const payload = {
+        action: "tambah_penggunaan_dana",
+        tgl_pakai: tglPakai,
+        periode_bln: periodeBln,
+        tipe: document.getElementById("pd_tipe").value.trim(),
+        nominal: Number(document.getElementById("pd_nominal").value),
+        penanggung_jawab: document.getElementById("pd_penanggung_jawab").value.trim(),
+        keterangan: document.getElementById("pd_keterangan").value.trim(),
+        user_login: sesiAktif?.user || ""
+      };
+
+      try {
+        const res = await kirimDataMemberHub(payload);
+        if (res.status === "success") {
+          alert("Penggunaan dana berhasil disimpan!");
+          bukaHalaman("penggunaan_dana.html");
+        } else {
+          alert("Gagal: " + (res.message || "Terjadi kesalahan."));
+        }
+      } catch (err) {
+        alert("Gagal mengirim data: " + err.message);
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Penggunaan";
+      }
+    }
+
+    const sesiAktifHalaman = cekSesiAtauRedirect();
+    if (sesiAktifHalaman) {
+      document.getElementById("pd_tgl_pakai").value = formatTanggalLokal();
+      sinkronPeriodeDariTanggal();
+      muatTipePenggunaanDana();
+    }
+  </script>
+</body>
+</html>

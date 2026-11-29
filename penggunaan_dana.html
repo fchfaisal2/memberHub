@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Penggunaan Dana</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-add {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-add:hover { background: #1d4ed8; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .summary-pill {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 170px 210px auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filter-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    .btn-reset {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-reset:hover { background: #e2e8f0; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: bold;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+    .badge-tipe {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 720px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+    }
+	.btn-cancel-row {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-cancel-row:hover {
+      background: #fecaca;
+    }
+    .btn-cancel-row:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
+        &larr; Kembali ke Menu Utama
+      </button>
+      <button type="button" class="btn-add" onclick="return bukaHalaman('tambah_penggunaan_dana.html')">
+        + Catat Penggunaan Dana
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="header-row">
+        <h1 class="card-title">Riwayat Penggunaan Dana</h1>
+        <div class="summary-pill">Total Ditampilkan: <span id="totalPenggunaan">Rp 0</span></div>
+      </div>
+
+      <div class="filter-row">
+        <input
+          type="text"
+          id="inputCari"
+          class="filter-input"
+          placeholder="Cari keterangan, penanggung jawab, atau ID..."
+          oninput="filterTabel()"
+        />
+        <input
+          type="month"
+          id="filterPeriode"
+          class="filter-input"
+          title="Filter periode bulan"
+          onchange="muatDataPenggunaan()"
+        />
+        <select id="filterTipe" class="filter-input" onchange="filterTabel()">
+          <option value="">Semua Tipe</option>
+        </select>
+        <button type="button" class="btn-reset" onclick="tampilkanSemuaPeriode()">Semua Periode</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tgl Pakai</th>
+              <th>Periode</th>
+              <th>Tipe</th>
+              <th style="text-align:right;">Nominal</th>
+              <th>Keterangan</th>
+              <th>Penanggung Jawab</th>
+              <th>User</th>
+			  <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody">
+            <tr><td colspan="8" style="text-align:center;">Memuat data penggunaan dana...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    let listPenggunaan = [];
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatRupiah(angka) {
+      const n = Number(angka) || 0;
+      if (typeof formatAngka === "function") {
+        return "Rp " + formatAngka(n);
+      }
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    function ambilBulanLokal() {
+      const tgl = typeof formatTanggalLokal === "function" ? formatTanggalLokal() : "";
+      return tgl ? tgl.slice(0, 7) : "";
+    }
+
+    async function muatFilterTipe() {
+      const select = document.getElementById("filterTipe");
+      try {
+        const res = await muatDataMemberHub("get_tipe_penggunaan_dana");
+        if (res.status === "success" && Array.isArray(res.tipe_penggunaan_dana)) {
+          res.tipe_penggunaan_dana.forEach(item => {
+            const tipe = String(item.tipe || "").trim();
+            if (!tipe) return;
+            const opt = document.createElement("option");
+            opt.value = tipe;
+            opt.textContent = tipe;
+            select.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.warn("Gagal memuat filter tipe penggunaan dana:", err);
+      }
+    }
+
+    async function muatDataPenggunaan(periodeOverride = null) {
+      const tbody = document.getElementById("tabelBody");
+      const inputPeriode = document.getElementById("filterPeriode");
+      const periodeDipakai = periodeOverride !== null
+        ? periodeOverride
+        : String(inputPeriode.value || "").trim();
+
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat data penggunaan dana...</td></tr>';
+
+      try {
+        let res;
+        if (typeof CONFIG !== "undefined" && CONFIG.API_URL) {
+          const url = new URL(CONFIG.API_URL);
+          url.searchParams.set("action", "get_penggunaan_dana");
+          if (periodeDipakai) {
+            url.searchParams.set("periode_bln", periodeDipakai);
+          }
+          const resp = await fetch(url.toString());
+          res = await resp.json();
+        } else {
+          res = await muatDataMemberHub("get_penggunaan_dana");
+        }
+
+        if (res.status === "success") {
+          listPenggunaan = res.penggunaan_dana || [];
+          filterTabel();
+        } else {
+          tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+	
+	async function batalkanPenggunaanDana(idPenggunaan, btnEl) {
+      const idBersih = String(idPenggunaan || "").trim();
+      if (!idBersih) {
+        alert("ID penggunaan dana tidak valid.");
+        return;
+      }
+
+      const yakin = confirm(`Yakin ingin membatalkan dan menghapus data penggunaan dana ID ${idBersih}?`);
+      if (!yakin) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "Menghapus...";
+      }
+
+      const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+
+      try {
+        const res = await kirimDataMemberHub({
+          action: "hapus_penggunaan_dana",
+          id_penggunaan: idBersih,
+          user_login: sesiAktif?.user || ""
+        });
+
+        if (res.status === "success") {
+          alert(res.message || "Data penggunaan dana berhasil dihapus.");
+          await muatDataPenggunaan();
+        } else {
+          alert("Gagal menghapus: " + (res.message || "Terjadi kesalahan."));
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = "Batal";
+          }
+        }
+      } catch (err) {
+        alert("Gagal mengirim permintaan hapus: " + err.message);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Batal";
+        }
+      }
+    }
+
+    function tampilkanSemuaPeriode() {
+      document.getElementById("filterPeriode").value = "";
+      muatDataPenggunaan("");
+    }
+
+    function filterTabel() {
+      const q = String(document.getElementById("inputCari").value || "").toLowerCase().trim();
+      const tipeFilter = String(document.getElementById("filterTipe").value || "").trim();
+      const tbody = document.getElementById("tabelBody");
+
+      const tersaring = listPenggunaan.filter(item => {
+        const tipeItem = String(item.tipe || "").trim();
+        if (tipeFilter && tipeItem !== tipeFilter) return false;
+
+        if (!q) return true;
+        const teksGabung = [
+          item.id_penggunaan,
+          item.tgl_pakai,
+          item.periode_bln,
+          item.tipe,
+          item.keterangan,
+          item.penanggung_jawab,
+          item.user_login
+        ].join(" ").toLowerCase();
+
+        return teksGabung.includes(q);
+      });
+
+      let total = 0;
+      tersaring.forEach(item => {
+        total += Number(item.nominal) || 0;
+      });
+      document.getElementById("totalPenggunaan").textContent = formatRupiah(total);
+
+      // --- LETAKKAN KODE TERSEBUT DI SINI ---
+      if (tersaring.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data penggunaan dana yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = tersaring.map(item => {
+        const idSafe = escapeHtml(item.id_penggunaan);
+        const idJs = JSON.stringify(String(item.id_penggunaan ?? ""));
+        return `
+          <tr>
+            <td>${idSafe}</td>
+            <td>${escapeHtml(item.tgl_pakai)}</td>
+            <td>${escapeHtml(item.periode_bln)}</td>
+            <td><span class="badge-tipe">${escapeHtml(item.tipe)}</span></td>
+            <td class="num">${escapeHtml(formatRupiah(item.nominal))}</td>
+            <td>${escapeHtml(item.keterangan)}</td>
+            <td>${escapeHtml(item.penanggung_jawab)}</td>
+            <td>${escapeHtml(item.user_login)}</td>
+            <td>
+              <button type="button" class="btn-cancel-row" onclick='batalkanPenggunaanDana(${idJs}, this)'>
+                Batal
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    const sesiAktifHalaman = cekSesiAtauRedirect();
+    if (sesiAktifHalaman) {
+      const bulanSekarang = ambilBulanLokal();
+      document.getElementById("filterPeriode").value = bulanSekarang;
+      muatFilterTipe();
+      muatDataPenggunaan(bulanSekarang);
+    }
+  </script>
+</body>
+</html>
