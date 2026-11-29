@@ -1,0 +1,14 @@
+const MH_CONFIG = {
+  APP_NAME: "MemberHub",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwXxsx5eFm66BoucsUuwR3DNtGlVMzO6KL1rF9hDhHZa1VY_1rW2VxqrHqyERc2tMxHfQ/exec",
+  STORAGE_SESSION: "memberhub_login_session",
+  STORAGE_USER: "memberhub_active_user",
+  LOGIN_PAGE: "login.html",
+  MENU_PAGE: "menu.html",
+  SHEETS: {
+    MEMBER: "Member",
+    IURAN: "Iuran",
+    PENGGUNAAN_DANA: "PenggunaanDana",
+    USER: "User"
+  }
+};
