@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemberHub — Menu Utama</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: #334155;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .session-info strong {
+      color: #0f172a;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+    .btn-logout:hover {
+      background: #b91c1c;
+    }
+    .btn-logout:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .header-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .header-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #0f172a;
+    }
+    .header-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .menu-card {
+      display: block;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      color: inherit;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: #2563eb;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.1);
+    }
+    .menu-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-bottom: 10px;
+    }
+    .menu-title {
+      font-size: 17px;
+      font-weight: bold;
+      margin: 0 0 6px;
+      color: #0f172a;
+    }
+    .menu-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div class="session-info">
+        Login sebagai: <strong id="label_user_aktif">-</strong>
+        <span id="label_role_aktif"></span>
+      </div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">
+        Keluar Sesi
+      </button>
+    </div>
+
+    <div class="header-card">
+      <h1>MemberHUB</h1>
+      <p>Sistem pengelolaan data anggota, pencatatan iuran bulanan &amp; tahunan, serta penggunaan dana iuran Kongsi Kematian Mesjid Darul Jamil</p>
+    </div>
+
+    <div class="menu-grid">
+      <a href="members.html" onclick="return bukaHalaman('member.html')" class="menu-card">
+        <span class="menu-tag">Data Master</span>
+        <div class="menu-title">Data Anggota</div>
+        <p class="menu-desc">Kelola Identitas Anggota.</p>
+      </a>
+
+      <a href="iuran_bulanan.html" onclick="return bukaHalaman('iuran_bulanan.html')" class="menu-card">
+        <span class="menu-tag">Pemasukan Kas</span>
+        <div class="menu-title">Iuran Bulanan &amp; Tahunan</div>
+        <p class="menu-desc">Catat setoran iuran rutin bulanan dan tahunan anggota beserta riwayat pembayarannya.</p>
+      </a>
+
+      <a href="penggunaan.html" onclick="return bukaHalaman('penggunaan_dana.html')" class="menu-card">
+        <span class="menu-tag">Pengeluaran Kas</span>
+        <div class="menu-title">Penggunaan Dana Iuran</div>
+        <p class="menu-desc">Catat pemakaian uang iuran member untuk kegiatan, operasional, atau kebutuhan bersama.</p>
+      </a>
+
+      <a href="laporan.html" onclick="return bukaHalaman('laporan.html')" class="menu-card">
+        <span class="menu-tag">Rekap &amp; Saldo</span>
+        <div class="menu-title">Laporan Keuangan</div>
+        <p class="menu-desc">Pantau total iuran masuk, total penggunaan dana, dan posisi saldo kas terkini.</p>
+      </a>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    cekSesiAtauRedirect();
+  </script>
+</body>
+</html>
