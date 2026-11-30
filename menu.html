@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
   <title>MemberHub — Menu Utama</title>
   <style>
     * {
@@ -143,7 +145,7 @@
     </div>
 
     <div class="menu-grid">
-      <a href="member.html" onclick="return bukaHalaman('member.html')" class="menu-card">
+      <a href="members.html" onclick="return bukaHalaman('member.html')" class="menu-card">
         <span class="menu-tag">Data Master</span>
         <div class="menu-title">Data Anggota</div>
         <p class="menu-desc">Kelola Identitas Anggota.</p>
@@ -154,11 +156,17 @@
         <div class="menu-title">Iuran Bulanan &amp; Tahunan</div>
         <p class="menu-desc">Catat setoran iuran rutin bulanan dan tahunan anggota beserta riwayat pembayarannya.</p>
       </a>
+	  
+	  <a href="tunggakan_member.html" onclick="return bukaHalaman('tunggakan_member.html')" class="menu-card">
+        <span class="menu-tag">Tunggakan Iuran</span>
+        <div class="menu-title">Tunggakan Iuran Anggota</div>
+        <p class="menu-desc">Catat tunggakan uang iuran bulanan anggota.</p>
+      </a>
 
       <a href="penggunaan.html" onclick="return bukaHalaman('penggunaan_dana.html')" class="menu-card">
         <span class="menu-tag">Pengeluaran Kas</span>
         <div class="menu-title">Penggunaan Dana Iuran</div>
-        <p class="menu-desc">Catat pemakaian uang iuran member untuk kegiatan, operasional, atau kebutuhan bersama.</p>
+        <p class="menu-desc">Catat pemakaian uang iuran anggota untuk kegiatan, operasional, atau kebutuhan bersama.</p>
       </a>
 
       <a href="laporan.html" onclick="return bukaHalaman('laporan.html')" class="menu-card">
@@ -175,6 +183,16 @@
   <script src="assets/js/api.js"></script>
   <script>
     cekSesiAtauRedirect();
+  </script>
+  
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => {
+        console.warn("Registrasi Service Worker gagal:", err);
+      });
+    });
+  }
   </script>
 </body>
 </html>
