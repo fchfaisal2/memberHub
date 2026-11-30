@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
   <title>MemberHub — Catat Iuran Bulanan</title>
   <style>
     * { box-sizing: border-box; }
@@ -354,6 +356,23 @@
         String(item.periode_bln || "").trim() === String(periodeBln || "").trim()
       );
     }
+	
+	function terapkanParameterUrlBulanan() {
+		const params = new URLSearchParams(window.location.search);
+		const idMember = params.get("id_member");
+		const namaMember = params.get("nama_member");
+		const periodeBln = params.get("periode_bln");
+
+		const inputId = document.getElementById("ib_id_member");
+		const inputNama = document.getElementById("ib_nama_member");
+		const inputCari = document.getElementById("cari_member_bulanan");
+		const inputPeriode = document.getElementById("ib_periode_bln");
+
+		if (inputId && idMember) inputId.value = idMember;
+		if (inputNama && namaMember) inputNama.value = namaMember;
+		if (inputCari && (namaMember || idMember)) inputCari.value = namaMember || idMember;
+		if (inputPeriode && periodeBln) inputPeriode.value = periodeBln;
+	}
 
     async function simpanIuranBulanan(e) {
       e.preventDefault();
@@ -400,6 +419,8 @@
         btnSimpan.textContent = "Simpan Iuran";
       }
     }
+	
+	
 
     const sesiAktifHalaman = cekSesiAtauRedirect();
     if (sesiAktifHalaman) {
@@ -409,5 +430,16 @@
       muatRiwayatIuranBulanan();
     }
   </script>
+  
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => {
+        console.warn("Registrasi Service Worker gagal:", err);
+      });
+    });
+  }
+  </script>
+  
 </body>
 </html>
