@@ -1,6 +1,6 @@
 {
-  "name": "MemberHub",
-  "short_name": "MemberHub",
+  "name": "MemberHub KKMDJ",
+  "short_name": "KKMDJ",
   "description": "Sistem manajemen iuran bulanan, iuran tahunan, penggunaan dana, dan tunggakan anggota.",
   "start_url": "./menu.html",
   "scope": "./",
