@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
   <title>MemberHub — Catat Iuran Tahunan</title>
   <style>
     * { box-sizing: border-box; }
@@ -357,6 +359,23 @@
         String(item.periode_thn || "").trim() === String(periodeThn || "").trim()
       );
     }
+	
+	function terapkanParameterUrlTahunan() {
+		const params = new URLSearchParams(window.location.search);
+		const idMember = params.get("id_member");
+		const namaMember = params.get("nama_member");
+		const periodeThn = params.get("periode_thn");
+
+		const inputId = document.getElementById("it_id_member");
+		const inputNama = document.getElementById("it_nama_member");
+		const inputCari = document.getElementById("cari_member_tahunan");
+		const inputPeriode = document.getElementById("it_periode_thn");
+
+		if (inputId && idMember) inputId.value = idMember;
+		if (inputNama && namaMember) inputNama.value = namaMember;
+		if (inputCari && (namaMember || idMember)) inputCari.value = namaMember || idMember;
+		if (inputPeriode && periodeThn) inputPeriode.value = periodeThn;
+	}
 
     async function simpanIuranTahunan(e) {
       e.preventDefault();
@@ -410,6 +429,16 @@
       muatMasterMember();
       muatRiwayatIuranTahunan();
     }
+  </script>
+  
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => {
+        console.warn("Registrasi Service Worker gagal:", err);
+      });
+    });
+  }
   </script>
 </body>
 </html>
