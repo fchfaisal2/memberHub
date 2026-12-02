@@ -236,6 +236,44 @@
       cursor: pointer;
       font-weight: bold;
     }
+
+  /* Layout baris kedua (Periode & Tombol) untuk desktop */
+	.filter-row-secondary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+	margin-bottom: 15px;
+	}
+
+  .btn-reset-periode {
+	min-height: 42px;
+	padding: 9px 16px;
+	border: 1px solid #2563eb;
+	border-radius: 8px;
+	background: #eff6ff;
+	color: #1d4ed8;
+	font-weight: 700;
+	font-size: 13px;
+	line-height: 1.2;
+	cursor: pointer;
+	white-space: nowrap;
+	box-sizing: border-box;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+	}
+
+	/* Responsif khusus untuk HP Android / Tampilan Portrait (Layar <= 600px) */
+	@media (max-width: 600px) {
+		.filter-row-secondary {
+		grid-template-columns: 1fr; /* Tumpuk bulan dan tombol secara vertikal */
+		gap: 8px;
+		}
+
+		.filter-row-secondary input[type="month"],
+		.btn-reset-periode {
+		width: 100%; /* Lebar penuh agar mudah disentuh di layar HP */
+		}
+	}
   </style>
 </head>
 <body>
@@ -267,11 +305,23 @@
     <div class="card">
       <h2 style="margin-top:0; font-size:18px;">Riwayat Iuran Tahunan</h2>
 
-      <div class="filter-row" style="grid-template-columns: 1fr 160px auto;">
-        <input type="text" id="inputCari" class="search-box" style="margin-bottom:0;" placeholder="Cari nama member, ID, status, atau keterangan..." oninput="filterTabel()" />
-        <input type="number" id="filterTahun" class="filter-input" min="2000" max="2099" placeholder="Tahun (mis. 2026)" onchange="muatDataIuranTahunan()" oninput="filterTabel()" />
-        <button type="button" onclick="tampilkanSemuaTahun()" style="padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: bold; font-size: 13px; cursor: pointer;">
-          Semua Tahun
+      <!-- Baris 1: Kolom Pencarian Utama -->
+	    <div class="search-block" style="margin-top: 10px; margin-bottom: 12px;">
+        <input 
+        type="text" 
+        id="inputCari" 
+        class="search-box" 
+        style="width: 100%; box-sizing: border-box; margin-bottom: 0;" 
+        placeholder="Cari nama member, ID, status, atau keterangan..." 
+        onkeydown="handleEnterCari(event)"
+        />
+      </div>
+
+      <!-- Baris 2: Filter Periode & Tombol Semua Periode -->
+      <div class="filter-row-secondary">
+        <input type="number" id="filterTahun" class="filter-input" title="Filter periode tahun" onchange="muatDataIuranTahunan()" />
+        <button type="button" onclick="tampilkanSemuaTahun()" class="btn-reset-periode">
+        Semua Tahun
         </button>
       </div>
 
@@ -474,6 +524,13 @@
         `;
       });
     }
+
+    function handleEnterCari(event) {
+		  if (event.key === "Enter" || event.keyCode === 13) {
+			  event.preventDefault();
+			  filterTabel();
+		  }
+	  }
 
     function filterTabel() {
       const q = document.getElementById("inputCari").value.toLowerCase().trim();
