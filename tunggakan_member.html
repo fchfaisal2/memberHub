@@ -464,6 +464,22 @@
   <script src="assets/js/format.js"></script>
   <script src="assets/js/api.js"></script>
   <script>
+	(function () {
+		const sesiAktif = typeof cekSesiAtauRedirect === "function"
+		? cekSesiAtauRedirect()
+		: (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null);
+
+		const nilaiAkses = String(
+		(sesiAktif && (sesiAktif.tipe || sesiAktif.role)) ||
+		localStorage.getItem("memberhub_user_tipe") ||
+		""
+	).toLowerCase().trim();
+
+	if (nilaiAkses === "member" || nilaiAkses === "anggota") {
+		window.location.replace("menu.html");
+	}
+	})();
+	  
     const START_BULAN = "2026-01";
     const START_TAHUN = 2026;
 
