@@ -267,8 +267,12 @@
     <div class="card">
       <h2 style="margin-top:0; font-size:18px;">Riwayat Iuran Bulanan</h2>
 
+	  <div class="filter-row" style="grid-template-columns: 1fr 180px auto;">
+        <input type="text" id="inputCari" class="search-box" style="margin-bottom:0;" placeholder="Cari nama member, ID, status, atau keterangan..." onkeydown="handleEnterCari(event)"/>        
+      </div>
+
       <div class="filter-row" style="grid-template-columns: 1fr 180px auto;">
-        <input type="text" id="inputCari" class="search-box" style="margin-bottom:0;" placeholder="Cari nama member, ID, status, atau keterangan..." onkeydown="handleEnterCari(event)"/>
+        
         <input type="month" id="filterPeriode" class="filter-input" title="Filter periode bulan" onchange="muatDataIuranBulanan()" />
         <button type="button" onclick="tampilkanSemuaPeriode()" style="padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: bold; font-size: 13px; cursor: pointer;">
           Semua Periode
