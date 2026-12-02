@@ -239,22 +239,27 @@
 
 	/* Layout baris kedua (Periode & Tombol) untuk desktop */
 .filter-row-secondary {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   margin-bottom: 15px;
 }
 
 .btn-reset-periode {
-  padding: 10px 14px;
-  border: 1px solid #cbd5e1;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #2563eb;
   border-radius: 8px;
-  background: #f8fafc;
-  font-weight: bold;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
   font-size: 13px;
+  line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 /* Responsif khusus untuk HP Android / Tampilan Portrait (Layar <= 600px) */
