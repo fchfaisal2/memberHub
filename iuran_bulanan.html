@@ -273,10 +273,60 @@
   .btn-reset-periode {
     width: 100%; /* Lebar penuh agar mudah disentuh di layar HP */
   }
-}  
+}
+
+@media print {
+  .session-bar,
+  .top-actions,
+  .search-block,
+  .filter-row-secondary,
+  .modal,
+  #btnLogout {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 11px !important;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 6px 8px !important;
+  }
+
+  #infoCetakPeriode {
+    display: block !important;
+  }
+}
 
 	  
-  </style>
+</style>
 </head>
 <body>
   <div class="container">
@@ -290,7 +340,12 @@
         <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">&larr; Kembali ke Menu</button>
         <button type="button" class="btn-switch" onclick="return bukaHalaman('iuran_tahunan.html')">Iuran Tahunan &rarr;</button>
       </div>
-      <button type="button" class="btn-add" onclick="return bukaHalaman('tambah_iuran_bulanan.html')">+ Catat Iuran Bulanan</button>
+	  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="cetakLaporanIuranBulanan()" style="padding: 10px 14px; border: 1px solid #2563eb; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-weight: bold; font-size: 13px; cursor: pointer;">
+          Cetak Laporan
+        </button>
+        <button type="button" class="btn-add" onclick="return bukaHalaman('tambah_iuran_bulanan.html')">+ Catat Iuran Bulanan</button>
+      </div>      
     </div>
 
     <div class="summary-grid">
@@ -569,7 +624,20 @@
 		renderTabel(hasil);
 	}
 
-    
+	function cetakLaporanIuranBulanan() {
+  		const elInfo = document.getElementById("infoCetakPeriode");
+  		const periode = document.getElementById("filterPeriode")?.value || "Semua Periode";
+  		const kataKunci = document.getElementById("inputCari")?.value?.trim() || "-";
+  		const tglCetak = typeof formatTanggalLokal === "function"
+    	? formatTanggalLokal()
+    	: new Date().toLocaleString("id-ID");
+
+  		if (elInfo) {
+    		elInfo.textContent = `Periode: ${periode} | Pencarian: ${kataKunci} | Dicetak: ${tglCetak}`;
+  		}
+
+  		window.print();
+	}    
 
     function bukaModalTambah() {
       document.getElementById("formIuranBulanan").reset();
