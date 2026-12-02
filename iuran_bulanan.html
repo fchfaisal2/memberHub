@@ -236,6 +236,41 @@
       cursor: pointer;
       font-weight: bold;
     }
+
+	/* Layout baris kedua (Periode & Tombol) untuk desktop */
+.filter-row-secondary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.btn-reset-periode {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Responsif khusus untuk HP Android / Tampilan Portrait (Layar <= 600px) */
+@media (max-width: 600px) {
+  .filter-row-secondary {
+    grid-template-columns: 1fr; /* Tumpuk bulan dan tombol secara vertikal */
+    gap: 8px;
+  }
+
+  .filter-row-secondary input[type="month"],
+  .btn-reset-periode {
+    width: 100%; /* Lebar penuh agar mudah disentuh di layar HP */
+  }
+}  
+
+	  
   </style>
 </head>
 <body>
