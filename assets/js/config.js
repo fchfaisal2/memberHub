@@ -8,7 +8,8 @@ const MH_CONFIG = {
   HALAMAN_DIBATASI_MEMBER: [
     "tunggakan_member.html",
     "tambah_iuran_bulanan.html",
-    "tambah_iuran_tahunan.html"
+    "tambah_iuran_tahunan.html",
+    "tambah_penggunaan_dana.html"
   ],
   SHEETS: {
     MEMBER: "Member",
