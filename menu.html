@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#2563eb" />
   <title>MemberHub — Menu Utama</title>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
     body {
@@ -125,6 +125,19 @@
       color: #475569;
       line-height: 1.45;
     }
+
+	.login-footer,
+	.app-footer {
+		display: block;
+		width: 100%;
+		max-width: 100%;
+		margin: 18px auto 12px;
+		padding: 8px 16px;
+		text-align: center !important;
+		font-size: 12px;
+		line-height: 1.4;
+		color: #64748b;
+	}
   </style>
 </head>
 <body>
@@ -176,6 +189,11 @@
       </a>
     </div>
   </div>
+
+  <footer class="login-footer">
+    Copyright &copy;fchfaisal 2026
+  </footer>
+
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/auth.js"></script>
