@@ -239,41 +239,64 @@
 
   /* Layout baris kedua (Periode & Tombol) untuk desktop */
 	.filter-row-secondary {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	align-items: center;
-	margin-bottom: 15px;
-	}
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+}
 
+.filter-row-secondary .filter-input {
+  flex: 1 1 180px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.btn-reset-periode {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-reset-periode:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.btn-reset-periode:active {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .filter-row-secondary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .filter-row-secondary .filter-input,
   .btn-reset-periode {
-	min-height: 42px;
-	padding: 9px 16px;
-	border: 1px solid #2563eb;
-	border-radius: 8px;
-	background: #eff6ff;
-	color: #1d4ed8;
-	font-weight: 700;
-	font-size: 13px;
-	line-height: 1.2;
-	cursor: pointer;
-	white-space: nowrap;
-	box-sizing: border-box;
-	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-	}
-
-	/* Responsif khusus untuk HP Android / Tampilan Portrait (Layar <= 600px) */
-	@media (max-width: 600px) {
-		.filter-row-secondary {
-		grid-template-columns: 1fr; /* Tumpuk bulan dan tombol secara vertikal */
-		gap: 8px;
-		}
-
-		.filter-row-secondary input[type="month"],
-		.btn-reset-periode {
-		width: 100%; /* Lebar penuh agar mudah disentuh di layar HP */
-		}
-	}
+    width: 100%;
+    flex: none;
+  }
+}
   </style>
 </head>
 <body>
@@ -319,11 +342,21 @@
 
       <!-- Baris 2: Filter Periode & Tombol Semua Periode -->
       <div class="filter-row-secondary">
-        <input type="number" id="filterTahun" class="filter-input" title="Filter periode tahun" onchange="muatDataIuranTahunan()" />
-        <button type="button" onclick="tampilkanSemuaTahun()" class="btn-reset-periode">
-        Semua Tahun
-        </button>
-      </div>
+    	<input
+      	type="number"
+      	id="filterTahun"
+      	class="filter-input"
+      	min="2026"
+      	max="2050"
+      	step="1"
+      	placeholder="Tahun (mis. 2026)"
+      	title="Filter periode tahun"
+      	onchange="muatDataIuranTahunan()"
+    	/>
+    	<button type="button" onclick="tampilkanSemuaTahun()" class="btn-reset-periode">
+      	Semua Tahun
+    	</button>
+  	</div>
 
       <div class="table-responsive">
         <table>
@@ -483,10 +516,20 @@
       }
     }
 
-    function tampilkanSemuaTahun() {
+    function xxxtampilkanSemuaTahun() {
       document.getElementById("filterTahun").value = "";
       muatDataIuranTahunan("");
     }
+
+	function tampilkanSemuaTahun() {
+  		const elTahun = document.getElementById("filterTahun");
+  		if (elTahun) elTahun.value = "";
+  		if (typeof muatDataIuranTahunan === "function") {
+    		muatDataIuranTahunan("");
+  		} else if (typeof filterTabel === "function") {
+    		filterTabel();
+  		}
+	}
 
     function renderTabel(data) {
       const tbody = document.getElementById("tabelBody");
