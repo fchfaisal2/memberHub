@@ -193,6 +193,23 @@
   <script src="assets/js/format.js"></script>
   <script src="assets/js/api.js"></script>
   <script>
+
+    (function () {
+		const sesiAktif = typeof cekSesiAtauRedirect === "function"
+		? cekSesiAtauRedirect()
+		: (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null);
+
+		const nilaiAkses = String(
+		(sesiAktif && (sesiAktif.tipe || sesiAktif.role)) ||
+		localStorage.getItem("memberhub_user_tipe") ||
+		""
+	  ).toLowerCase().trim();
+
+	  if (nilaiAkses === "member" || nilaiAkses === "anggota") {
+		  window.location.replace("menu.html");
+	  }
+	  })();
+    
     function sinkronPeriodeDariTanggal() {
       const tgl = String(document.getElementById("pd_tgl_pakai").value || "").trim();
       document.getElementById("pd_periode_bln").value = tgl.length >= 7 ? tgl.slice(0, 7) : "";
