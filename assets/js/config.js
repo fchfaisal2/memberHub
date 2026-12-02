@@ -5,6 +5,11 @@ const MH_CONFIG = {
   STORAGE_USER: "memberhub_active_user",
   LOGIN_PAGE: "login.html",
   MENU_PAGE: "menu.html",
+  HALAMAN_DIBATASI_MEMBER: [
+    "tunggakan_member.html",
+    "tambah_iuran_bulanan.html",
+    "tambah_iuran_tahunan.html"
+  ],
   SHEETS: {
     MEMBER: "Member",
     IURAN: "Iuran",
