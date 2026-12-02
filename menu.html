@@ -204,6 +204,27 @@
   </script>
   
   <script>
+
+  document.addEventListener("DOMContentLoaded", function () {
+	if (typeof adalahUserMemberHub !== "function" || !adalahUserMemberHub()) return;
+
+	const daftarDibatasi =
+    typeof MH_CONFIG !== "undefined" && Array.isArray(MH_CONFIG.HALAMAN_DIBATASI_MEMBER)
+      ? MH_CONFIG.HALAMAN_DIBATASI_MEMBER.map(item => String(item).toLowerCase())
+      : ["tunggakan_member.html", "tambah_iuran_bulanan.html", "tambah_iuran_tahunan.html"];
+
+	document.querySelectorAll("a, button").forEach(el => {
+		const href = String(el.getAttribute("href") || "").toLowerCase();
+		const onclickStr = String(el.getAttribute("onclick") || "").toLowerCase();
+		const cocok = daftarDibatasi.some(
+		namaFile => href.includes(namaFile) || onclickStr.includes(namaFile)
+		);
+		if (cocok) {
+			el.style.display = "none";
+		}
+	});
+	});
+	  
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(err => {
