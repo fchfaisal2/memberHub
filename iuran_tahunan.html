@@ -288,10 +288,11 @@
               <th>Tgl Bayar</th>
               <th>Keterangan</th>
               <th>User Login</th>
+              <th>Updated</th>
             </tr>
           </thead>
           <tbody id="tabelBody">
-            <tr><td colspan="9" style="text-align:center;">Memuat data iuran tahunan...</td></tr>
+            <tr><td colspan="10" style="text-align:center;">Memuat data iuran tahunan...</td></tr>
           </tbody>
         </table>
       </div>
@@ -405,7 +406,7 @@
         ? tahunOverride
         : String(inputTahun.value || "").trim();
 
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Memuat data iuran tahunan...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Memuat data iuran tahunan...</td></tr>';
 
       try {
         let res;
@@ -425,10 +426,10 @@
           listIuranTahunan = res.iuran_tahunan || [];
           filterTabel();
         } else {
-          tbody.innerHTML = `<tr><td colspan="9" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="9" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
@@ -449,7 +450,7 @@
       document.getElementById("statNominal").textContent = formatRupiah(totalNominal);
 
       if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data iuran tahunan.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Tidak ada data iuran tahunan.</td></tr>';
         return;
       }
 
@@ -468,6 +469,7 @@
             <td>${escapeHtml(item.tgl_bayar)}</td>
             <td>${escapeHtml(item.keterangan)}</td>
             <td>${escapeHtml(item.user_login)}</td>
+            <td>${escapeHtml(item.updated || "-")}</td>
           </tr>
         `;
       });
@@ -485,7 +487,8 @@
           String(item.periode_thn || "").toLowerCase().includes(q) ||
           String(item.status || "").toLowerCase().includes(q) ||
           String(item.keterangan || "").toLowerCase().includes(q) ||
-          String(item.user_login || "").toLowerCase().includes(q);
+          String(item.user_login || "").toLowerCase().includes(q) ||
+          String(item.updated || "").toLowerCase().includes(q);
         return cocokTahun && cocokTeks;
       });
 
