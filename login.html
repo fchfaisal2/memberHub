@@ -17,9 +17,12 @@
       background: #f1f5f9;
       color: #0f172a;
       display: flex;
+      flex-direction: column;
+	    justify-content: space-between;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
+      min-height: 100dvh;
     }
     .login-wrapper {
       width: 100%;
@@ -104,6 +107,14 @@
       color: #dc2626;
       font-weight: bold;
     }
+    .login-footer {
+      width: 100%;
+      max-width: 380px;
+      padding: 12px 20px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
@@ -129,6 +140,10 @@
       <div id="pesanStatus" class="pesan-status"></div>
     </div>
   </div>
+
+  <footer class="login-footer">
+    Copyright &copy; @fchfaisal
+  </footer>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/auth.js"></script>
