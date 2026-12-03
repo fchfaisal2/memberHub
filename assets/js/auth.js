@@ -1,3 +1,34 @@
+const HALAMAN_LOGIN_MEMBERHUB = "index.html"; // Ubah ke "login.html" jika file login Anda bernama login.html
+
+function ambilNamaFileHalamanLogin() {
+  return String(HALAMAN_LOGIN_MEMBERHUB || "index.html")
+    .split("?")[0]
+    .split("#")[0]
+    .trim()
+    .toLowerCase();
+}
+
+function sedangDiHalamanLogin() {
+  const path = String(window.location.pathname || "").toLowerCase();
+  const targetLogin = ambilNamaFileHalamanLogin();
+
+  return (
+    path.endsWith("/" + targetLogin) ||
+    path === targetLogin ||
+    path === "/" ||
+    path === ""
+  );
+}
+
+function redirectKeHalamanLogin(tujuanLogin = HALAMAN_LOGIN_MEMBERHUB) {
+  const target = String(tujuanLogin || HALAMAN_LOGIN_MEMBERHUB).trim();
+  if (!sedangDiHalamanLogin()) {
+    window.location.replace(target);
+  }
+}
+
+
+
 function bukaHalaman(url) {
   if (!url) return false;
   window.location.href = url;
