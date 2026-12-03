@@ -96,6 +96,7 @@ function tampilkanInfoSesiBar(sesi = null) {
   const aktif = sesi || ambilSesiMemberHub();
   if (!aktif) return;
 
+  const sessionBar = document.getElementById("sessionBar");
   const elUser = document.getElementById("label_user_aktif");
   const elRole = document.getElementById("label_role_aktif");
 
@@ -104,6 +105,9 @@ function tampilkanInfoSesiBar(sesi = null) {
   }
   if (elRole) {
     elRole.textContent = `(${aktif.tipe.toUpperCase()})`;
+  }
+  if (sessionBar) {
+    sessionBar.style.display = "flex";
   }
 }
 
@@ -139,6 +143,27 @@ function blokirJikaMember(tujuanRedirect = "menu.html") {
     return false;
   }
   return true;
+}
+
+function bukaHalaman(halaman, wajibAdmin = false) {
+  const tujuan = String(halaman || "").trim();
+  if (!tujuan) return false;
+
+  const sesi = typeof cekSesiAtauRedirect === "function"
+    ? cekSesiAtauRedirect()
+    : (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null);
+
+  if (!sesi || !sesi.user) {
+    return false;
+  }
+
+  if (wajibAdmin && typeof adalahUserMemberHub === "function" && adalahUserMemberHub()) {
+    alert("Akses ditolak: menu ini khusus untuk admin.");
+    return false;
+  }
+
+  window.location.href = tujuan;
+  return false;
 }
 
 // ==========================================
