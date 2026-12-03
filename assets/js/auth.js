@@ -1,5 +1,9 @@
-const HALAMAN_LOGIN_MEMBERHUB = "index.html"; // Ubah ke "login.html" jika file login Anda bernama login.html
+const HALAMAN_LOGIN_MEMBERHUB = "login.html"; // Ubah ke "login.html" jika file login Anda memakai nama tersebut
+const KUNCI_SESI_MEMBERHUB = "memberhub_sesi";
 
+// ==========================================
+// 1. HELPER NAVIGASI HALAMAN LOGIN
+// ==========================================
 function ambilNamaFileHalamanLogin() {
   return String(HALAMAN_LOGIN_MEMBERHUB || "index.html")
     .split("?")[0]
@@ -27,113 +31,122 @@ function redirectKeHalamanLogin(tujuanLogin = HALAMAN_LOGIN_MEMBERHUB) {
   }
 }
 
+// ==========================================
+// 2. SIMPAN, BACA & TAMPILKAN SESI
+// ==========================================
+function normalisasiRoleMemberHub(rawRole) {
+  const r = String(rawRole || "").trim().toLowerCase();
+  if (r === "member" || r === "anggota") return "member";
+  if (r === "admin" || r === "pengurus" || r === "operator") return "admin";
+  return r || "member";
+}
 
+function simpanSesiMemberHub(dataUser = {}) {
+  const sesiBersih = {
+    user: String(dataUser.user || dataUser.username || "").trim(),
+    nama: String(dataUser.nama || dataUser.nama_member || dataUser.user || "").trim(),
+    tipe: normalisasiRoleMemberHub(dataUser.tipe || dataUser.role),
+    id_member: String(dataUser.id_member || "").trim(),
+    login_at: Date.now()
+  };
 
-function bukaHalaman(url) {
-  if (!url) return false;
-  window.location.href = url;
-  return false;
+  try {
+    localStorage.setItem(KUNCI_SESI_MEMBERHUB, JSON.stringify(sesiBersih));
+  } catch (err) {
+    console.warn("Gagal menyimpan sesi ke localStorage:", err);
+  }
+
+  if (typeof window !== "undefined") {
+    window.__SESI_MEMBERHUB__ = sesiBersih;
+  }
+
+  return sesiBersih;
 }
 
 function ambilSesiMemberHub() {
+  if (typeof window !== "undefined" && window.__SESI_MEMBERHUB__ && window.__SESI_MEMBERHUB__.user) {
+    return window.__SESI_MEMBERHUB__;
+  }
+
   try {
-    const mentah =
-      sessionStorage.getItem(MH_CONFIG.STORAGE_SESSION) ||
-      localStorage.getItem(MH_CONFIG.STORAGE_SESSION);
-    if (!mentah) return null;
+    const raw = localStorage.getItem(KUNCI_SESI_MEMBERHUB);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.user) return null;
 
-    const sesi = JSON.parse(mentah);
-    if (!sesi || sesi.loggedIn !== true || !String(sesi.user || "").trim()) {
-      return null;
-    }
-
-    const rawTipe = String(
-      sesi.tipe ||
-      localStorage.getItem("memberhub_user_tipe") ||
-      ""
-    ).toLowerCase().trim();
-
-    const rawRole = String(sesi.role || "").trim();
-    const roleLower = rawRole.toLowerCase();
-
-    let tipeNormal = rawTipe;
-    if (!tipeNormal) {
-      if (roleLower === "anggota" || roleLower === "member") {
-        tipeNormal = "member";
-      } else if (roleLower === "pengelola" || roleLower === "admin") {
-        tipeNormal = "admin";
-      }
-    }
-
-    return {
-      loggedIn: true,
-      user: String(sesi.user).trim(),
-      role: rawRole,
-      tipe: tipeNormal,
-      id_member: String(sesi.id_member || "").trim(),
-      loginAt: sesi.loginAt || ""
+    const sesi = {
+      user: String(parsed.user).trim(),
+      nama: String(parsed.nama || parsed.user).trim(),
+      tipe: normalisasiRoleMemberHub(parsed.tipe || parsed.role),
+      id_member: String(parsed.id_member || "").trim(),
+      login_at: parsed.login_at || null
     };
+
+    if (typeof window !== "undefined") {
+      window.__SESI_MEMBERHUB__ = sesi;
+    }
+    return sesi;
   } catch (err) {
-    console.warn("Gagal memeriksa sesi MemberHub:", err);
+    console.warn("Gagal membaca sesi dari localStorage:", err);
     return null;
   }
 }
 
-function sinkronkanBarSesi(sesi) {
-  const barEl = document.getElementById("sessionBar");
-  const labelUserEl = document.getElementById("label_user_aktif");
-  const labelRoleEl = document.getElementById("label_role_aktif");
-  const btnLogoutEl = document.getElementById("btnLogout");
+function tampilkanInfoSesiBar(sesi = null) {
+  const aktif = sesi || ambilSesiMemberHub();
+  if (!aktif) return;
 
-  if (sesi && sesi.loggedIn) {
-    if (barEl) barEl.style.display = "flex";
-    if (labelUserEl) labelUserEl.textContent = sesi.user;
-    if (labelRoleEl) {
-      labelRoleEl.textContent = sesi.role ? `(${sesi.role})` : "";
-    }
-    if (btnLogoutEl) {
-      btnLogoutEl.disabled = false;
-      btnLogoutEl.textContent = "Keluar Sesi";
-    }
-    localStorage.setItem(MH_CONFIG.STORAGE_USER, sesi.user);
-    if (sesi.tipe) {
-      localStorage.setItem("memberhub_user_tipe", sesi.tipe);
-    }
-  } else {
-    if (barEl) barEl.style.display = "none";
-    if (btnLogoutEl) btnLogoutEl.disabled = true;
+  const elUser = document.getElementById("label_user_aktif");
+  const elRole = document.getElementById("label_role_aktif");
+
+  if (elUser) {
+    elUser.textContent = aktif.nama || aktif.user;
+  }
+  if (elRole) {
+    elRole.textContent = `(${aktif.tipe.toUpperCase()})`;
   }
 }
 
-function cekSesiAtauRedirect() {
+// ==========================================
+// 3. CEK SESI & ROLE (MEMBER VS ADMIN)
+// ==========================================
+function cekSesiAtauRedirect(tujuanLogin = HALAMAN_LOGIN_MEMBERHUB) {
   const sesi = ambilSesiMemberHub();
-  if (!sesi) {
-    window.location.href = MH_CONFIG.LOGIN_PAGE;
+  if (!sesi || !sesi.user) {
+    redirectKeHalamanLogin(tujuanLogin);
     return null;
   }
-  sinkronkanBarSesi(sesi);
+  tampilkanInfoSesiBar(sesi);
   return sesi;
 }
 
-function xxxlogoutMemberHub() {
+function ambilRoleMemberHub() {
   const sesi = ambilSesiMemberHub();
-  const namaAkun = sesi?.user ? `"${sesi.user}"` : "akun ini";
-  if (!confirm(`Keluar dari sesi ${namaAkun}?`)) return;
-
-  const btnLogoutEl = document.getElementById("btnLogout");
-  if (btnLogoutEl) {
-    btnLogoutEl.disabled = true;
-    btnLogoutEl.textContent = "Keluar...";
-  }
-
-  sessionStorage.removeItem(MH_CONFIG.STORAGE_SESSION);
-  localStorage.removeItem(MH_CONFIG.STORAGE_SESSION);
-  localStorage.removeItem("memberhub_user_tipe");
-  window.location.href = MH_CONFIG.LOGIN_PAGE;
+  if (!sesi) return "";
+  return normalisasiRoleMemberHub(sesi.tipe || sesi.role);
 }
 
-function logoutMemberHub(tujuanLogin = "login.html") {
+function adalahUserMemberHub() {
+  return ambilRoleMemberHub() === "member";
+}
+
+function blokirJikaMember(tujuanRedirect = "menu.html") {
+  const sesi = cekSesiAtauRedirect();
+  if (!sesi) return false;
+
+  if (adalahUserMemberHub()) {
+    window.location.replace(tujuanRedirect);
+    return false;
+  }
+  return true;
+}
+
+// ==========================================
+// 4. BERSIHKAN SESI & LOGOUT
+// ==========================================
+function bersihkanPenyimpananSesi() {
   const kunciPasti = [
+    KUNCI_SESI_MEMBERHUB,
     "memberhub_sesi",
     "sesi_memberhub",
     "memberhub_user",
@@ -142,19 +155,16 @@ function logoutMemberHub(tujuanLogin = "login.html") {
     "tipe_user"
   ];
 
-  // 1. Hapus kunci sesi yang dikenal dari localStorage
   kunciPasti.forEach(kunci => {
     try {
       localStorage.removeItem(kunci);
     } catch (err) {
-      console.warn("Gagal menghapus localStorage:", kunci, err);
+      console.warn("Gagal menghapus kunci localStorage:", kunci, err);
     }
   });
 
-  // 2. Sapu bersih kunci di localStorage yang terkait sesi/autentikasi MemberHub
   try {
-    const semuaKunciLocal = Object.keys(localStorage);
-    semuaKunciLocal.forEach(kunci => {
+    Object.keys(localStorage).forEach(kunci => {
       const k = kunci.toLowerCase();
       if (
         k.includes("memberhub") ||
@@ -170,14 +180,12 @@ function logoutMemberHub(tujuanLogin = "login.html") {
     console.warn("Gagal menyapu localStorage:", err);
   }
 
-  // 3. Kosongkan sessionStorage
   try {
     sessionStorage.clear();
   } catch (err) {
     console.warn("Gagal membersihkan sessionStorage:", err);
   }
 
-  // 4. Hapus cookie jika ada sesi yang disimpan di document.cookie
   try {
     const daftarCookie = document.cookie ? document.cookie.split(";") : [];
     daftarCookie.forEach(item => {
@@ -190,75 +198,23 @@ function logoutMemberHub(tujuanLogin = "login.html") {
     console.warn("Gagal menghapus cookie:", err);
   }
 
-  // 5. Kosongkan referensi sesi global di memori jika ada
   if (typeof window !== "undefined") {
     window.__SESI_MEMBERHUB__ = null;
   }
-
-  // 6. Arahkan ke halaman login tanpa meninggalkan jejak halaman sebelumnya di history
-  window.location.replace(tujuanLogin);
 }
 
-// ... kode ambilSesiMemberHub, cekSesiAtauRedirect, adalahUserMemberHub, blokirJikaMember, logoutMemberHub ...
+function logoutMemberHub(tujuanLogin = HALAMAN_LOGIN_MEMBERHUB) {
+  bersihkanPenyimpananSesi();
+  redirectKeHalamanLogin(tujuanLogin);
+}
 
+// ==========================================
+// 5. VALIDASI ULANG SAAT KEMBALI DARI CACHE
+// ==========================================
 window.addEventListener("pageshow", function (event) {
-  const path = String(window.location.pathname || "").toLowerCase();
-  const diHalamanLogin = path.endsWith("index.html") || path.endsWith("login.html") || path === "/" || path === "";
-  if (diHalamanLogin) return;
+  if (sedangDiHalamanLogin()) return;
 
-  if (event.persisted && typeof cekSesiAtauRedirect === "function") {
-    cekSesiAtauRedirect();
+  if (event.persisted || !ambilSesiMemberHub()) {
+    cekSesiAtauRedirect(HALAMAN_LOGIN_MEMBERHUB);
   }
 });
-
-function ambilTipeUserMemberHub() {
-  const sesi = ambilSesiMemberHub();
-  const raw = String(
-    (sesi && sesi.tipe) ||
-    localStorage.getItem("memberhub_user_tipe") ||
-    (sesi && sesi.role) ||
-    ""
-  ).toLowerCase().trim();
-
-  if (raw === "anggota") return "member";
-  if (raw === "pengelola") return "admin";
-  return raw;
-}
-
-function adalahUserMemberHub() {
-  return ambilTipeUserMemberHub() === "member";
-}
-
-function blokirJikaMember(tujuanRedirect) {
-  const redirectKe =
-    tujuanRedirect ||
-    (typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) ||
-    "menu.html";
-
-  if (adalahUserMemberHub()) {
-    window.location.replace(redirectKe);
-    return false;
-  }
-  return true;
-}
-
-function bukaHalaman(target) {
-  const tujuan = String(target || "").trim();
-  if (!tujuan) return false;
-
-  const namaFileTujuan = tujuan.split("?")[0].split("/").pop().toLowerCase();
-  const daftarDibatasi =
-    typeof MH_CONFIG !== "undefined" && Array.isArray(MH_CONFIG.HALAMAN_DIBATASI_MEMBER)
-      ? MH_CONFIG.HALAMAN_DIBATASI_MEMBER.map(item => String(item).toLowerCase())
-      : [];
-
-  if (adalahUserMemberHub() && daftarDibatasi.includes(namaFileTujuan)) {
-    window.location.replace(
-      (typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) || "menu.html"
-    );
-    return false;
-  }
-
-  window.location.href = tujuan;
-  return false;
-}
