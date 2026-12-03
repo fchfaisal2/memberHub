@@ -720,12 +720,26 @@
       }
     }
 
+    function sembunyikanTombolTambahUntukMember() {
+		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+		if (!isMember) return;
+
+		document.querySelectorAll(".btn-add").forEach(btn => {
+			const onclickStr = String(btn.getAttribute("onclick") || "").toLowerCase();
+			const teks = String(btn.textContent || "").toLowerCase();
+			if (onclickStr.includes("tambah_iuran_tahunan.html") || teks.includes("catat iuran")) {
+				btn.style.display = "none";
+			}
+		});
+	}
+	
     const sesiAktifHalaman = cekSesiAtauRedirect();
-    if (sesiAktifHalaman) {
-      const tahunSekarang = ambilTahunLokal();
-      document.getElementById("filterTahun").value = tahunSekarang;
-      muatDataIuranTahunan(tahunSekarang);
-    }
+	if (sesiAktifHalaman) {
+		sembunyikanTombolTambahUntukMember();
+		const tahunSekarang = ambilTahunLokal();
+		document.getElementById("filterTahun").value = tahunSekarang;
+		muatDataIuranTahunan(tahunSekarang);
+	}
   </script>
   
   <script>
