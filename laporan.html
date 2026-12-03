@@ -460,26 +460,29 @@
         .replace(/'/g, "&#39;");
     }
 	
-	function adalahRoleMemberAktif() {
+	function adalahRoleMemberAktif(sesiObj = null) {
       if (typeof adalahUserMemberHub === "function") {
         return adalahUserMemberHub();
       }
-      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : sesiAktifHalaman;
+      const sesi = sesiObj || (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null);
       const tipe = String(sesi?.tipe || sesi?.role || "").trim().toLowerCase();
       return tipe === "member" || tipe === "anggota";
     }
 
-    function terapkanAksesPencarianMember() {
-      const elCari = document.getElementById("inputCari");
-      if (!elCari) return;
+    function terapkanAksesFormPemasukanMember(sesiObj = null) {
+      const isMember = adalahRoleMemberAktif(sesiObj);
+      const cardForm = document.getElementById("cardFormPemasukan");
+      const btnSimpan = document.getElementById("btnSimpanPemasukan");
 
-      if (adalahRoleMemberAktif()) {
-        elCari.value = "";
-        elCari.disabled = true;
-        elCari.placeholder = "Pencarian khusus admin";
-      } else {
-        elCari.disabled = false;
-        elCari.placeholder = "Cari nama member, tipe, atau keterangan...";
+      if (cardForm) {
+        cardForm.style.display = isMember ? "none" : "";
+      }
+
+      if (btnSimpan) {
+        btnSimpan.disabled = isMember;
+        btnSimpan.title = isMember
+          ? "Akses input pemasukan dana hanya untuk admin"
+          : "Simpan Pemasukan Dana";
       }
     }
 	
