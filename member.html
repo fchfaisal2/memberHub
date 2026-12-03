@@ -223,7 +223,7 @@
               <th>Nama Member</th>
               <th>Alamat</th>
               <th>No. Telp</th>
-              <th>No. KK</th>
+              <th class="kol-nokk">No. KK</th>
               <th>Gender</th>
               <th>Tgl Masuk</th>
               <th>Aksi</th>
@@ -306,40 +306,44 @@
 
     function renderTabel(data) {
 		const tbody = document.getElementById("tabelBody");
+		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+		const jumlahKolom = isMember ? 7 : 8;
+
 		if (data.length === 0) {
-			tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Tidak ada data member.</td></tr>';
+			tbody.innerHTML = `<tr><td colspan="${jumlahKolom}" style="text-align:center;">Tidak ada data member.</td></tr>`;
+			sembunyikanKolomNoKkUntukMember();
 			return;
 		}
 
-		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
-
 		tbody.innerHTML = "";
 		data.forEach(m => {
-		const idAman = String(m.id_member || "").replace(/'/g, "\\'");
-		const namaAman = String(m.nama_member || "").replace(/'/g, "\\'");
-    
-		const aksiHtml = isMember
-		? `<span style="color:#94a3b8;">-</span>`
-		: `
+			const idAman = String(m.id_member || "").replace(/'/g, "\\'");
+			const namaAman = String(m.nama_member || "").replace(/'/g, "\\'");
+
+			const aksiHtml = isMember
+			? `<span style="color:#94a3b8;">-</span>`
+			: `
         <div class="aksi-group">
           <button type="button" class="btn-edit" onclick="bukaModalEdit('${idAman}')">Edit</button>
           <button type="button" class="btn-delete" onclick="hapusMember('${idAman}', '${namaAman}')">Hapus</button>
         </div>
-      `;
+      `	;
 
-		tbody.innerHTML += `
+			tbody.innerHTML += `
 		<tr>
         <td><strong>${escapeHtml(m.id_member)}</strong></td>
         <td>${escapeHtml(m.nama_member)}</td>
         <td>${escapeHtml(m.alamat)}</td>
         <td>${escapeHtml(m.telp)}</td>
-        <td>${escapeHtml(m.no_kk)}</td>
+        <td class="kol-nokk">${escapeHtml(m.no_kk)}</td>
         <td>${escapeHtml(m.gender)}</td>
         <td>${escapeHtml(m.tgl_masuk)}</td>
         <td>${aksiHtml}</td>
 		</tr>
     `	;
 		});
+
+		sembunyikanKolomNoKkUntukMember();
 	}
 
     function filterTabel() {
@@ -443,6 +447,15 @@
       }
     }
 
+	function sembunyikanKolomNoKkUntukMember() {
+		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+		if (!isMember) return;
+
+		document.querySelectorAll("table th.kol-nokk, table td.kol-nokk").forEach(el => {
+			el.style.display = "none";
+		});
+	}
+
     function sembunyikanTombolTambahUntukMember() {
 		  const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
 		  if (!isMember) return;
@@ -460,6 +473,7 @@
     const sesi = cekSesiAtauRedirect();
     if (sesi) {
       sembunyikanTombolTambahUntukMember();
+	  sembunyikanKolomNoKkUntukMember();
       muatDataMember();
     }
   </script>
