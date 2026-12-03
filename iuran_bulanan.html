@@ -508,38 +508,58 @@
     }
 
     async function muatDataIuranBulanan(periodeOverride = null) {
-      const tbody = document.getElementById("tabelBody");
-      const inputPeriode = document.getElementById("filterPeriode");
-      const periodeDipakai = periodeOverride !== null
-        ? periodeOverride
-        : String(inputPeriode.value || "").trim();
+  		const tbody = document.getElementById("tabelBody");
+  		const inputPeriode = document.getElementById("filterPeriode");
+  		const periodeDipakai = periodeOverride !== null
+    	? String(periodeOverride || "").trim()
+    	: String(inputPeriode?.value || "").trim();
 
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Memuat data iuran bulanan...</td></tr>';
+  		if (tbody) {
+    		tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Memuat data iuran bulanan...</td></tr>';
+  		}
 
-      try {
-        let res;
-        if (typeof CONFIG !== "undefined" && CONFIG.API_URL) {
-          const url = new URL(CONFIG.API_URL);
-          url.searchParams.set("action", "get_iuran_bulanan");
-          if (periodeDipakai) {
-            url.searchParams.set("periode_bln", periodeDipakai);
-          }
-          const resp = await fetch(url.toString());
-          res = await resp.json();
-        } else {
-          res = await muatDataMemberHub("get_iuran_bulanan");
-        }
+  		try {
+    		const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+    		const apiBase =
+      		(typeof CONFIG !== "undefined" && CONFIG.API_URL) ||
+      		(typeof MH_CONFIG !== "undefined" && MH_CONFIG.SCRIPT_URL) ||
+      		"";
 
-        if (res.status === "success") {
-          listIuranBulanan = res.iuran_bulanan || [];
-          filterTabel();
-        } else {
-          tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
-        }
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
-      }
-    }
+    		let res;
+    		if (apiBase) {
+      			const url = new URL(apiBase);
+      			url.searchParams.set("action", "get_iuran_bulanan");
+
+      		if (periodeDipakai) {
+        		url.searchParams.set("periode_bln", periodeDipakai);
+      		}
+      		if (sesiAktif && sesiAktif.user) {
+        		url.searchParams.set("user", sesiAktif.user);
+      		}
+      		if (sesiAktif && sesiAktif.id_member) {
+        		url.searchParams.set("id_member", sesiAktif.id_member);
+      		}
+
+      		const resp = await fetch(url.toString());
+      		res = await resp.json();
+    		} else if (typeof muatDataMemberHub === "function") {
+      			res = await muatDataMemberHub("get_iuran_bulanan");
+    		} else {
+      			throw new Error("URL API belum dikonfigurasi.");
+    		}
+
+    		if (res.status === "success") {
+      			listIuranBulanan = res.iuran_bulanan || [];
+      			filterTabel();
+    		} else if (tbody) {
+      			tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">${escapeHtml(res.message || "Gagal memuat data.")}</td></tr>`;
+    		}
+  		} catch (err) {
+    		if (tbody) {
+      			tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+    		}
+  		}
+	}
 
     function tampilkanSemuaPeriode() {
       document.getElementById("filterPeriode").value = "";
