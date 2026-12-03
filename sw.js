@@ -1,4 +1,4 @@
-const CACHE_NAME = "memberhub-static-v2";
+const CACHE_NAME = "memberhub-static-v1";
 
 const STATIC_ASSETS = [
   "./",
