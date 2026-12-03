@@ -184,7 +184,7 @@
       </button>
     </div>
 
-    <div class="card">
+    <div class="card" id="cardFormPemasukan">
       <h1 class="card-title">Input Pemasukan Dana</h1>
       <form id="formPemasukanDana" onsubmit="simpanPemasukanDana(event)">
         <div class="form-grid">
@@ -269,6 +269,7 @@
 
       return "";
     }
+	
     function escapeHtml(val) {
       return String(val ?? "")
         .replace(/&/g, "&amp;")
@@ -284,6 +285,31 @@
       return "Rp " + n.toLocaleString("id-ID");
     }
 
+	function adalahRoleMemberAktif(sesiObj = null) {
+      if (typeof adalahUserMemberHub === "function") {
+        return adalahUserMemberHub();
+      }
+      const sesi = sesiObj || (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null);
+      const tipe = String(sesi?.tipe || sesi?.role || "").trim().toLowerCase();
+      return tipe === "member" || tipe === "anggota";
+    }
+
+    function terapkanAksesFormPemasukanMember(sesiObj = null) {
+      const isMember = adalahRoleMemberAktif(sesiObj);
+      const cardForm = document.getElementById("cardFormPemasukan");
+      const btnSimpan = document.getElementById("btnSimpanPemasukan");
+
+      if (cardForm) {
+        cardForm.style.display = isMember ? "none" : "";
+      }
+
+      if (btnSimpan) {
+        btnSimpan.disabled = isMember;
+        btnSimpan.title = isMember
+          ? "Akses input pemasukan dana hanya untuk admin"
+          : "Simpan Pemasukan Dana";
+      }
+    }
     
     function setPesan(teks, tipe = "") {
       const el = document.getElementById("pesanStatus");
@@ -473,7 +499,9 @@
     }
 
     const sesiAktif = typeof cekSesiAtauRedirect === "function" ? cekSesiAtauRedirect() : null;
-    if (sesiAktif && (typeof blokirJikaMember !== "function" || blokirJikaMember("menu.html"))) {
+    if (sesiAktif) {
+      terapkanAksesFormPemasukanMember(sesiAktif);
+
       const tglInput = document.getElementById("tgl_masuk");
       if (tglInput && !tglInput.value) {
         tglInput.value = typeof formatTanggalLokal === "function"
