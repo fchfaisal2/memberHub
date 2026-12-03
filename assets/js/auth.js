@@ -84,7 +84,7 @@ function cekSesiAtauRedirect() {
   return sesi;
 }
 
-function logoutMemberHub() {
+function xxxlogoutMemberHub() {
   const sesi = ambilSesiMemberHub();
   const namaAkun = sesi?.user ? `"${sesi.user}"` : "akun ini";
   if (!confirm(`Keluar dari sesi ${namaAkun}?`)) return;
@@ -100,6 +100,85 @@ function logoutMemberHub() {
   localStorage.removeItem("memberhub_user_tipe");
   window.location.href = MH_CONFIG.LOGIN_PAGE;
 }
+
+function logoutMemberHub(tujuanLogin = "login.html") {
+  const kunciPasti = [
+    "memberhub_sesi",
+    "sesi_memberhub",
+    "memberhub_user",
+    "user_aktif",
+    "role_aktif",
+    "tipe_user"
+  ];
+
+  // 1. Hapus kunci sesi yang dikenal dari localStorage
+  kunciPasti.forEach(kunci => {
+    try {
+      localStorage.removeItem(kunci);
+    } catch (err) {
+      console.warn("Gagal menghapus localStorage:", kunci, err);
+    }
+  });
+
+  // 2. Sapu bersih kunci di localStorage yang terkait sesi/autentikasi MemberHub
+  try {
+    const semuaKunciLocal = Object.keys(localStorage);
+    semuaKunciLocal.forEach(kunci => {
+      const k = kunci.toLowerCase();
+      if (
+        k.includes("memberhub") ||
+        k.includes("sesi") ||
+        k.includes("session") ||
+        k.includes("auth") ||
+        k.includes("login")
+      ) {
+        localStorage.removeItem(kunci);
+      }
+    });
+  } catch (err) {
+    console.warn("Gagal menyapu localStorage:", err);
+  }
+
+  // 3. Kosongkan sessionStorage
+  try {
+    sessionStorage.clear();
+  } catch (err) {
+    console.warn("Gagal membersihkan sessionStorage:", err);
+  }
+
+  // 4. Hapus cookie jika ada sesi yang disimpan di document.cookie
+  try {
+    const daftarCookie = document.cookie ? document.cookie.split(";") : [];
+    daftarCookie.forEach(item => {
+      const namaCookie = item.split("=")[0]?.trim();
+      if (namaCookie) {
+        document.cookie = `${namaCookie}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+      }
+    });
+  } catch (err) {
+    console.warn("Gagal menghapus cookie:", err);
+  }
+
+  // 5. Kosongkan referensi sesi global di memori jika ada
+  if (typeof window !== "undefined") {
+    window.__SESI_MEMBERHUB__ = null;
+  }
+
+  // 6. Arahkan ke halaman login tanpa meninggalkan jejak halaman sebelumnya di history
+  window.location.replace(tujuanLogin);
+}
+
+// ... kode ambilSesiMemberHub, cekSesiAtauRedirect, adalahUserMemberHub, blokirJikaMember, logoutMemberHub ...
+
+window.addEventListener("pageshow", function (event) {
+  const path = String(window.location.pathname || "").toLowerCase();
+  const diHalamanLogin = path.endsWith("index.html") || path.endsWith("login.html") || path === "/" || path === "";
+  if (diHalamanLogin) return;
+
+  if (event.persisted && typeof cekSesiAtauRedirect === "function") {
+    cekSesiAtauRedirect();
+  }
+});
 
 function ambilTipeUserMemberHub() {
   const sesi = ambilSesiMemberHub();
