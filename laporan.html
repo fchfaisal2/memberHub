@@ -694,8 +694,26 @@
       document.title = judulAsli;
     }
 
+	function aturAksesInputCari() {
+      const elCari = document.getElementById("inputCari");
+      if (!elCari) return;
+
+      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : sesiAktifHalaman;
+      const tipe = String(sesi?.tipe || sesi?.role || "").trim().toLowerCase();
+      const adalahMember = tipe === "member" || tipe === "anggota";
+
+      if (adalahMember) {
+        elCari.disabled = true;
+        elCari.placeholder = "Pencarian teks khusus admin";
+      } else {
+        elCari.disabled = false;
+        elCari.placeholder = "Cari nama member, tipe, atau keterangan...";
+      }
+    }
+
     const sesiAktifHalaman = cekSesiAtauRedirect();
     if (sesiAktifHalaman) {
+	  aturAksesInputCari();
       document.getElementById("filterTahun").value = ambilTahunLokal();
       muatLaporan();
     }
