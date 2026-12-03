@@ -16,10 +16,30 @@ function ambilSesiMemberHub() {
       return null;
     }
 
+    const rawTipe = String(
+      sesi.tipe ||
+      localStorage.getItem("memberhub_user_tipe") ||
+      ""
+    ).toLowerCase().trim();
+
+    const rawRole = String(sesi.role || "").trim();
+    const roleLower = rawRole.toLowerCase();
+
+    let tipeNormal = rawTipe;
+    if (!tipeNormal) {
+      if (roleLower === "anggota" || roleLower === "member") {
+        tipeNormal = "member";
+      } else if (roleLower === "pengelola" || roleLower === "admin") {
+        tipeNormal = "admin";
+      }
+    }
+
     return {
       loggedIn: true,
       user: String(sesi.user).trim(),
-      role: String(sesi.role || "").trim(),
+      role: rawRole,
+      tipe: tipeNormal,
+      id_member: String(sesi.id_member || "").trim(),
       loginAt: sesi.loginAt || ""
     };
   } catch (err) {
@@ -45,6 +65,9 @@ function sinkronkanBarSesi(sesi) {
       btnLogoutEl.textContent = "Keluar Sesi";
     }
     localStorage.setItem(MH_CONFIG.STORAGE_USER, sesi.user);
+    if (sesi.tipe) {
+      localStorage.setItem("memberhub_user_tipe", sesi.tipe);
+    }
   } else {
     if (barEl) barEl.style.display = "none";
     if (btnLogoutEl) btnLogoutEl.disabled = true;
@@ -74,17 +97,22 @@ function logoutMemberHub() {
 
   sessionStorage.removeItem(MH_CONFIG.STORAGE_SESSION);
   localStorage.removeItem(MH_CONFIG.STORAGE_SESSION);
+  localStorage.removeItem("memberhub_user_tipe");
   window.location.href = MH_CONFIG.LOGIN_PAGE;
 }
 
 function ambilTipeUserMemberHub() {
-  const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
-  const rawTipe =
+  const sesi = ambilSesiMemberHub();
+  const raw = String(
     (sesi && sesi.tipe) ||
     localStorage.getItem("memberhub_user_tipe") ||
     (sesi && sesi.role) ||
-    "";
-  return String(rawTipe).toLowerCase().trim();
+    ""
+  ).toLowerCase().trim();
+
+  if (raw === "anggota") return "member";
+  if (raw === "pengelola") return "admin";
+  return raw;
 }
 
 function adalahUserMemberHub() {
@@ -92,7 +120,11 @@ function adalahUserMemberHub() {
 }
 
 function blokirJikaMember(tujuanRedirect) {
-  const redirectKe = tujuanRedirect || (typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) || "menu.html";
+  const redirectKe =
+    tujuanRedirect ||
+    (typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) ||
+    "menu.html";
+
   if (adalahUserMemberHub()) {
     window.location.replace(redirectKe);
     return false;
@@ -102,18 +134,21 @@ function blokirJikaMember(tujuanRedirect) {
 
 function bukaHalaman(target) {
   const tujuan = String(target || "").trim();
+  if (!tujuan) return false;
+
+  const namaFileTujuan = tujuan.split("?")[0].split("/").pop().toLowerCase();
   const daftarDibatasi =
     typeof MH_CONFIG !== "undefined" && Array.isArray(MH_CONFIG.HALAMAN_DIBATASI_MEMBER)
       ? MH_CONFIG.HALAMAN_DIBATASI_MEMBER.map(item => String(item).toLowerCase())
       : [];
 
-  if (adalahUserMemberHub() && daftarDibatasi.includes(tujuan.toLowerCase())) {
-    window.location.replace((typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) || "menu.html");
+  if (adalahUserMemberHub() && daftarDibatasi.includes(namaFileTujuan)) {
+    window.location.replace(
+      (typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) || "menu.html"
+    );
     return false;
   }
 
-  if (tujuan) {
-    window.location.href = tujuan;
-  }
+  window.location.href = tujuan;
   return false;
 }
