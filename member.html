@@ -305,35 +305,42 @@
     }
 
     function renderTabel(data) {
-      const tbody = document.getElementById("tabelBody");
-      if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Tidak ada data member.</td></tr>';
-        return;
-      }
+		const tbody = document.getElementById("tabelBody");
+		if (data.length === 0) {
+			tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Tidak ada data member.</td></tr>';
+			return;
+		}
 
-      tbody.innerHTML = "";
-      data.forEach(m => {
-        const idAman = String(m.id_member || "").replace(/'/g, "\\'");
-        const namaAman = String(m.nama_member || "").replace(/'/g, "\\'");
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${escapeHtml(m.id_member)}</strong></td>
-            <td>${escapeHtml(m.nama_member)}</td>
-            <td>${escapeHtml(m.alamat)}</td>
-            <td>${escapeHtml(m.telp)}</td>
-            <td>${escapeHtml(m.no_kk)}</td>
-            <td>${escapeHtml(m.gender)}</td>
-            <td>${escapeHtml(m.tgl_masuk)}</td>
-            <td>
-              <div class="aksi-group">
-                <button type="button" class="btn-edit" onclick="bukaModalEdit('${idAman}')">Edit</button>
-                <button type="button" class="btn-delete" onclick="hapusMember('${idAman}', '${namaAman}')">Hapus</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      });
-    }
+		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+
+		tbody.innerHTML = "";
+		data.forEach(m => {
+		const idAman = String(m.id_member || "").replace(/'/g, "\\'");
+		const namaAman = String(m.nama_member || "").replace(/'/g, "\\'");
+    
+		const aksiHtml = isMember
+		? `<span style="color:#94a3b8;">-</span>`
+		: `
+        <div class="aksi-group">
+          <button type="button" class="btn-edit" onclick="bukaModalEdit('${idAman}')">Edit</button>
+          <button type="button" class="btn-delete" onclick="hapusMember('${idAman}', '${namaAman}')">Hapus</button>
+        </div>
+      `;
+
+		tbody.innerHTML += `
+		<tr>
+        <td><strong>${escapeHtml(m.id_member)}</strong></td>
+        <td>${escapeHtml(m.nama_member)}</td>
+        <td>${escapeHtml(m.alamat)}</td>
+        <td>${escapeHtml(m.telp)}</td>
+        <td>${escapeHtml(m.no_kk)}</td>
+        <td>${escapeHtml(m.gender)}</td>
+        <td>${escapeHtml(m.tgl_masuk)}</td>
+        <td>${aksiHtml}</td>
+		</tr>
+    `	;
+		});
+	}
 
     function filterTabel() {
       const q = document.getElementById("inputCari").value.toLowerCase().trim();
