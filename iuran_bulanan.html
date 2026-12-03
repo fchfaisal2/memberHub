@@ -689,12 +689,56 @@
       }
     }
 
+	function sembunyikanTombolTambahUntukMember() {
+		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+		if (!isMember) return;
+
+		const selektor = [
+		"#btnTambahIuran",
+		"#btnTambahIuranBulanan",
+		"#btnTambahIuranTahunan",
+		".btn-tambah-iuran",
+		"a[href*='tambah_iuran_bulanan.html']",
+		"a[href*='tambah_iuran_tahunan.html']"
+		].join(", ");
+
+		document.querySelectorAll(selektor).forEach(el => {
+			el.style.display = "none";
+		});
+
+		document.querySelectorAll("a, button").forEach(el => {
+		const href = String(el.getAttribute("href") || "").toLowerCase();
+		const onclickStr = String(el.getAttribute("onclick") || "").toLowerCase();
+		const teks = String(el.textContent || "").toLowerCase();
+
+		if (
+			href.includes("tambah_iuran_") ||
+			onclickStr.includes("tambah_iuran_") ||
+			teks.includes("tambah iuran") ||
+			teks.includes("catat iuran")
+		) {
+			el.style.display = "none";
+		}
+		});
+	}
+	
     const sesiAktifHalaman = cekSesiAtauRedirect();
-    if (sesiAktifHalaman) {
-      const bulanSekarang = ambilBulanLokal();
-      document.getElementById("filterPeriode").value = bulanSekarang;
-      muatDataIuranBulanan(bulanSekarang);
-    }
+	  
+	if (sesiAktifHalaman) {
+		const bulanSekarang = typeof ambilBulanLokal === "function" ? ambilBulanLokal() : "";
+		const elFilterPeriode = document.getElementById("filterPeriode");
+		if (elFilterPeriode && bulanSekarang) {
+			elFilterPeriode.value = bulanSekarang;
+		}
+		if (typeof sembunyikanTombolTambahUntukMember === "function") {
+			sembunyikanTombolTambahUntukMember();
+		}
+		if (typeof muatDataIuranBulanan === "function") {
+			muatDataIuranBulanan(bulanSekarang);
+		}
+	}
+
+   
   </script>
   
   <script>
