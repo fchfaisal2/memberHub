@@ -385,7 +385,69 @@
       muatDataPenggunaan("");
     }
 
-    function filterTabel() {
+	function filterTabel() {
+      const q = String(document.getElementById("inputCari").value || "").toLowerCase().trim();
+      const tipeFilter = String(document.getElementById("filterTipe").value || "").trim();
+      const tbody = document.getElementById("tabelBody");
+      const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+
+      const tersaring = listPenggunaan.filter(item => {
+        const tipeItem = String(item.tipe || "").trim();
+        if (tipeFilter && tipeItem !== tipeFilter) return false;
+
+        if (!q) return true;
+        const teksGabung = [
+          item.id_penggunaan,
+          item.tgl_pakai,
+          item.periode_bln,
+          item.tipe,
+          item.keterangan,
+          item.penanggung_jawab,
+          item.user_login
+        ].join(" ").toLowerCase();
+
+        return teksGabung.includes(q);
+      });
+
+      let total = 0;
+      tersaring.forEach(item => {
+        total += Number(item.nominal) || 0;
+      });
+      document.getElementById("totalPenggunaan").textContent = formatRupiah(total);
+
+      if (tersaring.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data penggunaan dana yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = tersaring.map(item => {
+        const idSafe = escapeHtml(item.id_penggunaan);
+        const idJs = JSON.stringify(String(item.id_penggunaan ?? ""));
+        const aksiHtml = isMember
+          ? `<span style="color:#94a3b8;">-</span>`
+          : `
+              <button type="button" class="btn-cancel-row" onclick='batalkanPenggunaanDana(${idJs}, this)'>
+                Batal
+              </button>
+            `;
+
+        return `
+          <tr>
+            <td>${idSafe}</td>
+            <td>${escapeHtml(item.tgl_pakai)}</td>
+            <td>${escapeHtml(item.periode_bln)}</td>
+            <td><span class="badge-tipe">${escapeHtml(item.tipe)}</span></td>
+            <td class="num">${escapeHtml(formatRupiah(item.nominal))}</td>
+            <td>${escapeHtml(item.keterangan)}</td>
+            <td>${escapeHtml(item.penanggung_jawab)}</td>
+            <td>${escapeHtml(item.user_login)}</td>
+            <td>${aksiHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function xxxfilterTabel() {
       const q = String(document.getElementById("inputCari").value || "").toLowerCase().trim();
       const tipeFilter = String(document.getElementById("filterTipe").value || "").trim();
       const tbody = document.getElementById("tabelBody");
@@ -443,13 +505,30 @@
       }).join("");
     }
 
+	function sembunyikanTombolTambahUntukMember() {
+		const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+		if (!isMember) return;
+
+		document.querySelectorAll(".btn-add").forEach(btn => {
+		const onclickStr = String(btn.getAttribute("onclick") || "").toLowerCase();
+		const teks = String(btn.textContent || "").toLowerCase();
+		if (
+			onclickStr.includes("tambah_penggunaan_dana.html") ||
+			teks.includes("catat penggunaan dana")
+		) {
+			btn.style.display = "none";
+		}
+		});
+	}
+
     const sesiAktifHalaman = cekSesiAtauRedirect();
-    if (sesiAktifHalaman) {
-      const bulanSekarang = ambilBulanLokal();
-      document.getElementById("filterPeriode").value = bulanSekarang;
-      muatFilterTipe();
-      muatDataPenggunaan(bulanSekarang);
-    }
+	if (sesiAktifHalaman) {
+		sembunyikanTombolTambahUntukMember();
+		const bulanSekarang = ambilBulanLokal();
+		document.getElementById("filterPeriode").value = bulanSekarang;
+		muatFilterTipe();
+		muatDataPenggunaan(bulanSekarang);
+	}
   </script>
   
   <script>
