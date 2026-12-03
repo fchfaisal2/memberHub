@@ -543,44 +543,60 @@
     }
 
     async function muatDataIuranTahunan(tahunOverride = null) {
-      const tbody = document.getElementById("tabelBody");
-      const inputTahun = document.getElementById("filterTahun");
-      const tahunDipakai = tahunOverride !== null
-        ? tahunOverride
-        : String(inputTahun.value || "").trim();
+  		const tbody = document.getElementById("tabelBody");
+  		const inputTahun = document.getElementById("filterTahun");
+  		const tahunDipakai = tahunOverride !== null
+    	? String(tahunOverride || "").trim()
+    	: String(inputTahun?.value || "").trim();
 
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Memuat data iuran tahunan...</td></tr>';
+  		if (tbody) {
+    		tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Memuat data iuran tahunan...</td></tr>';
+  		}
 
-      try {
-        let res;
-        if (typeof CONFIG !== "undefined" && CONFIG.API_URL) {
-          const url = new URL(CONFIG.API_URL);
-          url.searchParams.set("action", "get_iuran_tahunan");
-          if (tahunDipakai) {
-            url.searchParams.set("periode_thn", tahunDipakai);
-          }
-          const resp = await fetch(url.toString());
-          res = await resp.json();
-        } else {
-          res = await muatDataMemberHub("get_iuran_tahunan");
-        }
+  		try {
+    		const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+    		const apiBase =
+      		(typeof CONFIG !== "undefined" && CONFIG.API_URL) ||
+      		(typeof MH_CONFIG !== "undefined" && MH_CONFIG.SCRIPT_URL) ||
+      		"";
 
-        if (res.status === "success") {
-          listIuranTahunan = res.iuran_tahunan || [];
-          filterTabel();
-        } else {
-          tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">${escapeHtml(res.message)}</td></tr>`;
-        }
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
-      }
-    }
+    		let res;
+    		if (apiBase) {
+      			const url = new URL(apiBase);
+      			url.searchParams.set("action", "get_iuran_tahunan");
 
-    function xxxtampilkanSemuaTahun() {
-      document.getElementById("filterTahun").value = "";
-      muatDataIuranTahunan("");
-    }
+      		if (tahunDipakai) {
+        		url.searchParams.set("periode_thn", tahunDipakai);
+      		}
+      		if (sesiAktif && sesiAktif.user) {
+        		url.searchParams.set("user", sesiAktif.user);
+      		}
+      		if (sesiAktif && sesiAktif.id_member) {
+        		url.searchParams.set("id_member", sesiAktif.id_member);
+      		}
 
+      		const resp = await fetch(url.toString());
+      		res = await resp.json();
+    		} else if (typeof muatDataMemberHub === "function") {
+      			res = await muatDataMemberHub("get_iuran_tahunan");
+    		} else {
+      			throw new Error("URL API belum dikonfigurasi.");
+    		}
+
+    		if (res.status === "success") {
+      			listIuranTahunan = res.iuran_tahunan || [];
+      			filterTabel();
+    		} else if (tbody) {
+      			tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">${escapeHtml(res.message || "Gagal memuat data.")}</td></tr>`;
+    		}
+  		} catch (err) {
+    		if (tbody) {
+      			tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">Gagal memuat: ${escapeHtml(err.message)}</td></tr>`;
+    		}
+  		}
+	}
+
+    
 	function tampilkanSemuaTahun() {
   		const elTahun = document.getElementById("filterTahun");
   		if (elTahun) elTahun.value = "";
