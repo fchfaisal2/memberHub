@@ -17,17 +17,18 @@
       background: #f1f5f9;
       color: #0f172a;
       display: flex;
-      flex-direction: column;
-	    justify-content: space-between;
+	  flex-direction: column;
+	  justify-content: space-between;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      min-height: 100dvh;
+	  min-height: 100dvh;
     }
     .login-wrapper {
       width: 100%;
       max-width: 380px;
       padding: 20px;
+	  margin: auto 0;
     }
     .card-login {
       background: #ffffff;
@@ -107,7 +108,8 @@
       color: #dc2626;
       font-weight: bold;
     }
-    .login-footer {
+	
+	.login-footer {
       width: 100%;
       max-width: 380px;
       padding: 12px 20px 16px;
@@ -115,6 +117,8 @@
       font-size: 12px;
       color: #64748b;
     }
+	
+	
   </style>
 </head>
 <body>
@@ -140,29 +144,63 @@
       <div id="pesanStatus" class="pesan-status"></div>
     </div>
   </div>
-
+  
   <footer class="login-footer">
     Copyright &copy;fchfaisal 2026
   </footer>
-
+  
+  
   <script src="assets/js/config.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/format.js"></script>
   <script src="assets/js/api.js"></script>
+  
   <script>
-    // Jika sudah ada sesi aktif yang valid, langsung alihkan ke menu.html
-    const sesiAktif = ambilSesiMemberHub();
-    if (sesiAktif && sesiAktif.loggedIn) {
-      window.location.href = MH_CONFIG.MENU_PAGE;
+    const formLoginEl = document.getElementById("formLogin");
+    const statusEl = document.getElementById("pesanStatus");
+    const btnEl = document.getElementById("btnLogin");
+    const halamanMenu =
+      (typeof MH_CONFIG !== "undefined" && MH_CONFIG.MENU_PAGE) || "menu.html";
+
+    // Jika sudah ada sesi aktif yang valid, langsung alihkan ke halaman menu
+    const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+    if (sesiAktif && (sesiAktif.user || sesiAktif.loggedIn)) {
+      window.location.replace(halamanMenu);
     }
 
-    document.getElementById("formLogin").addEventListener("submit", async function(e) {
+    function ambilNilaiDiForm(formEl, idList, selectorList) {
+      if (formEl) {
+        for (const sel of selectorList) {
+          const el = formEl.querySelector(sel);
+          if (el) {
+            const val = String(el.value ?? "").trim();
+            if (val) return val;
+          }
+        }
+      }
+      for (const id of idList) {
+        const el = document.getElementById(id);
+        if (el) {
+          const val = String(el.value ?? "").trim();
+          if (val) return val;
+        }
+      }
+      return "";
+    }
+
+    formLoginEl.addEventListener("submit", async function (e) {
       e.preventDefault();
 
-      const userVal = document.getElementById("input_user").value.trim();
-      const pswdVal = document.getElementById("input_pswd").value.trim();
-      const statusEl = document.getElementById("pesanStatus");
-      const btnEl = document.getElementById("btnLogin");
+      const userVal = ambilNilaiDiForm(
+        formLoginEl,
+        ["input_user"],
+        ["#input_user", 'input[autocomplete="username"]', 'input[type="text"]']
+      );
+      const pswdVal = ambilNilaiDiForm(
+        formLoginEl,
+        ["input_pswd"],
+        ["#input_pswd", 'input[autocomplete="current-password"]', 'input[type="password"]']
+      );
 
       if (!userVal || !pswdVal) {
         statusEl.className = "pesan-status text-gagal";
@@ -182,30 +220,52 @@
         };
 
         const hasil = await kirimDataMemberHub(payload);
+		console.log("HASIL LOGIN:", hasil);
 
-        if (hasil.status === "success" || hasil.loggedIn === true) {
+        // =========================================================
+        // SELIPKAN / GANTIKAN BLOK DI BAWAH INI
+        // =========================================================
+        if (hasil && (hasil.status === "success" || hasil.loggedIn === true)) {
           statusEl.className = "pesan-status text-sukses";
           statusEl.textContent = "Login berhasil! Mengalihkan...";
 
+          const dataUser = hasil.user_data || hasil.data || hasil || {};
+          const roleBersih = String(
+            dataUser.tipe || dataUser.role || hasil.tipe || hasil.role || "admin"
+          ).trim();
+          const idMemberBersih = String(
+            dataUser.id_member || hasil.id_member || ""
+          ).trim();
+          const userBersih = String(
+            dataUser.user || hasil.user || userVal
+          ).trim();
+          const namaBersih = String(
+            dataUser.nama || dataUser.nama_member || hasil.nama || userBersih
+          ).trim();
+
           const objekSesi = {
             loggedIn: true,
-            user: hasil.user || userVal,
-            role: hasil.role || "Operator",
+            user: userBersih,
+            nama: namaBersih,
+            tipe: roleBersih,
+            role: roleBersih,
+            id_member: idMemberBersih,
             loginAt: new Date().toISOString()
           };
 
-          // Simpan sesi ke sessionStorage & localStorage agar sinkron dengan auth.js
-          sessionStorage.setItem(MH_CONFIG.STORAGE_SESSION, JSON.stringify(objekSesi));
-          localStorage.setItem(MH_CONFIG.STORAGE_SESSION, JSON.stringify(objekSesi));
-          localStorage.setItem(MH_CONFIG.STORAGE_USER, objekSesi.user);
+          if (typeof simpanSesiMemberHub === "function") {
+            simpanSesiMemberHub(objekSesi);
+          }
 
           setTimeout(() => {
-            window.location.href = MH_CONFIG.MENU_PAGE;
-          }, 600);
+            window.location.replace(halamanMenu);
+          }, 400);
         } else {
           statusEl.className = "pesan-status text-gagal";
-          statusEl.textContent = hasil.message || "Username atau password salah.";
+          statusEl.textContent = (hasil && hasil.message) || "Username atau password salah.";
         }
+        // =========================================================
+
       } catch (err) {
         console.error("Gagal melakukan login:", err);
         statusEl.className = "pesan-status text-gagal";
@@ -224,6 +284,7 @@
       });
     });
   }
-  </script>
+  </script>   
+  
 </body>
 </html>
