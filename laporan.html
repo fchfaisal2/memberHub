@@ -282,12 +282,14 @@
         color: #334155;
       }
     }
+	
 	.filter-input:disabled {
       background-color: #e2e8f0;
       color: #94a3b8;
       cursor: not-allowed;
       border-color: #cbd5e1;
     }
+	
   </style>
 </head>
 <body>
@@ -361,6 +363,12 @@
           <div class="stat-value" id="totalIuranTahunan">Rp 0</div>
           <div class="stat-meta" id="countIuranTahunan">0 transaksi</div>
         </div>
+		
+		<div class="stat-box masuk">
+          <div class="stat-label">Total Pemasukan Dana</div>
+          <div class="stat-value" id="totalPemasukanDana">Rp 0</div>
+          <div class="stat-meta" id="countPemasukanDana">0 transaksi</div>
+        </div>
 
         <div class="stat-box keluar">
           <div class="stat-label">Total Penggunaan Dana</div>
@@ -373,6 +381,24 @@
           <div class="stat-value" id="saldoKas">Rp 0</div>
           <div class="stat-meta">Iuran Bulanan + Tahunan - Penggunaan</div>
         </div>
+      </div>
+    </div>
+	
+	<div class="card">
+      <h2 class="sub-title">Rincian Pemasukan Dana per Tipe</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipe Pemasukan Dana</th>
+              <th style="text-align:right;">Jumlah Transaksi</th>
+              <th style="text-align:right;">Total Nominal</th>
+            </tr>
+          </thead>
+          <tbody id="tabelRekapTipePemasukan">
+            <tr><td colspan="3" style="text-align:center;">Memuat rincian tipe...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -423,6 +449,7 @@
     let rawBulanan = [];
     let rawTahunan = [];
     let rawPenggunaan = [];
+	let rawPemasukan = [];
 
     function escapeHtml(val) {
       return String(val ?? "")
@@ -432,7 +459,48 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
+	
+	function adalahRoleMemberAktif() {
+      if (typeof adalahUserMemberHub === "function") {
+        return adalahUserMemberHub();
+      }
+      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : sesiAktifHalaman;
+      const tipe = String(sesi?.tipe || sesi?.role || "").trim().toLowerCase();
+      return tipe === "member" || tipe === "anggota";
+    }
 
+    function terapkanAksesPencarianMember() {
+      const elCari = document.getElementById("inputCari");
+      if (!elCari) return;
+
+      if (adalahRoleMemberAktif()) {
+        elCari.value = "";
+        elCari.disabled = true;
+        elCari.placeholder = "Pencarian khusus admin";
+      } else {
+        elCari.disabled = false;
+        elCari.placeholder = "Cari nama member, tipe, atau keterangan...";
+      }
+    }
+	
+	function aturAksesInputCari() {
+      const elCari = document.getElementById("inputCari");
+      if (!elCari) return;
+
+      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : sesiAktifHalaman;
+      const tipe = String(sesi?.tipe || sesi?.role || "").trim().toLowerCase();
+      const adalahMember = tipe === "member" || tipe === "anggota";
+
+      if (adalahMember) {
+        elCari.disabled = true;
+        elCari.placeholder = "Pencarian teks khusus admin";
+      } else {
+        elCari.disabled = false;
+        elCari.placeholder = "Cari nama member, tipe, atau keterangan...";
+      }
+    }
+
+    
     function formatRupiah(angka) {
       const n = Number(angka) || 0;
       if (typeof formatAngka === "function") {
@@ -447,10 +515,17 @@
     }
 
     async function ambilEndpoint(action, extraParams = {}) {
-      if (typeof CONFIG !== "undefined" && CONFIG.API_URL) {
-        const url = new URL(CONFIG.API_URL);
+      const baseUrl =
+        typeof MH_CONFIG !== "undefined" && MH_CONFIG && MH_CONFIG.SCRIPT_URL
+          ? String(MH_CONFIG.SCRIPT_URL).trim()
+          : typeof CONFIG !== "undefined" && CONFIG && CONFIG.API_URL
+          ? String(CONFIG.API_URL).trim()
+          : "";
+
+      if (baseUrl) {
+        const url = new URL(baseUrl);
         url.searchParams.set("action", action);
-        Object.keys(extraParams).forEach(k => {
+        Object.keys(extraParams || {}).forEach(k => {
           const val = extraParams[k];
           if (val !== undefined && val !== null && String(val).trim() !== "") {
             url.searchParams.set(k, String(val).trim());
@@ -459,10 +534,23 @@
         const resp = await fetch(url.toString());
         return await resp.json();
       }
-      return await muatDataMemberHub(action);
-    }
 
-    async function muatLaporan() {
+      if (typeof muatDataMemberHub === "function") {
+        return await muatDataMemberHub(action);
+      }
+
+      throw new Error("URL API belum dikonfigurasi.");
+    }
+	
+	async function ambilDataPemasukanLaporan(periode = "all") {
+		const res = await panggilGet("get_pemasukan_dana", { periode_bln: periode });
+		if (res && res.status === "success" && Array.isArray(res.pemasukan_dana)) {
+		return res.pemasukan_dana;
+		}
+		return [];
+	}
+	
+    async function xxmuatLaporanx() {
       const tahunVal = String(document.getElementById("filterTahun").value || "").trim();
       const tbodyTrx = document.getElementById("tabelTransaksi");
       const tbodyTipe = document.getElementById("tabelRekapTipe");
@@ -502,7 +590,54 @@
         tbodyTipe.innerHTML = `<tr><td colspan="3" style="color:red; text-align:center;">Gagal memuat: ${msg}</td></tr>`;
       }
     }
+	
+	async function muatLaporan() {
+      const tahunVal = String(document.getElementById("filterTahun").value || "").trim();
+      const tbodyTrx = document.getElementById("tabelTransaksi");
+      const tbodyTipe = document.getElementById("tabelRekapTipe");
 
+      tbodyTrx.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data laporan...</td></tr>';
+      tbodyTipe.innerHTML = '<tr><td colspan="3" style="text-align:center;">Memuat rincian tipe...</td></tr>';
+
+      try {
+        const paramsTahunan = tahunVal ? { periode_thn: tahunVal } : {};
+        const paramsBulanan = tahunVal ? { periode_bln: "all" } : {};
+        const paramsPenggunaan = tahunVal ? { periode_bln: "all" } : {};
+        const paramsPemasukan = tahunVal ? { periode_bln: "all" } : {};
+
+        const [resBulanan, resTahunan, resPenggunaan, resPemasukan] = await Promise.all([
+          ambilEndpoint("get_iuran_bulanan", paramsBulanan),
+          ambilEndpoint("get_iuran_tahunan", paramsTahunan),
+          ambilEndpoint("get_penggunaan_dana", paramsPenggunaan),
+          ambilEndpoint("get_pemasukan_dana", paramsPemasukan)
+        ]);
+
+        if (resBulanan.status !== "success") {
+          throw new Error(resBulanan.message || "Gagal memuat iuran bulanan.");
+        }
+        if (resTahunan.status !== "success") {
+          throw new Error(resTahunan.message || "Gagal memuat iuran tahunan.");
+        }
+        if (resPenggunaan.status !== "success") {
+          throw new Error(resPenggunaan.message || "Gagal memuat penggunaan dana.");
+        }
+        if (resPemasukan.status !== "success") {
+          throw new Error(resPemasukan.message || "Gagal memuat pemasukan dana.");
+        }
+
+        rawBulanan = Array.isArray(resBulanan.iuran_bulanan) ? resBulanan.iuran_bulanan : [];
+        rawTahunan = Array.isArray(resTahunan.iuran_tahunan) ? resTahunan.iuran_tahunan : [];
+        rawPenggunaan = Array.isArray(resPenggunaan.penggunaan_dana) ? resPenggunaan.penggunaan_dana : [];
+        rawPemasukan = Array.isArray(resPemasukan.pemasukan_dana) ? resPemasukan.pemasukan_dana : [];
+
+        hitungDanRenderLaporan();
+      } catch (err) {
+        const msg = escapeHtml(err.message);
+        tbodyTrx.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Gagal memuat: ${msg}</td></tr>`;
+        tbodyTipe.innerHTML = `<tr><td colspan="3" style="color:red; text-align:center;">Gagal memuat: ${msg}</td></tr>`;
+      }
+    }
+	
     function tampilkanSemuaPeriode() {
       document.getElementById("filterTahun").value = "";
       document.getElementById("filterBulan").value = "";
@@ -514,16 +649,46 @@
       const bulanFilter = String(document.getElementById("filterBulan").value || "").trim();
 
       const tglBersih = String(tglStr || "").trim();
-      const blnBersih = String(periodeBlnStr || "").trim() || (tglBersih.length >= 7 ? tglBersih.slice(0, 7) : "");
-      const thnBersih = String(periodeThnStr || "").trim() || (blnBersih.length >= 4 ? blnBersih.slice(0, 4) : (tglBersih.length >= 4 ? tglBersih.slice(0, 4) : ""));
+	  const blnNorm = normalisasiPeriodeLaporan(periodeBlnStr, tglBersih);
+      //const blnBersih = String(periodeBlnStr || "").trim() || (tglBersih.length >= 7 ? tglBersih.slice(0, 7) : "");
+	  const blnBersih = blnNorm || (tglBersih.length >= 7 ? tglBersih.slice(0, 7) : "");
+      //const thnBersih = String(periodeThnStr || "").trim() || (blnBersih.length >= 4 ? blnBersih.slice(0, 4) : (tglBersih.length >= 4 ? tglBersih.slice(0, 4) : ""));
+	  const thnBersih =
+        String(periodeThnStr || "").trim() ||
+        (blnBersih.match(/^\d{4}/) ? blnBersih.slice(0, 4) : (tglBersih.match(/^\d{4}/) ? tglBersih.slice(0, 4) : ""));
+		
 
       if (bulanFilter && blnBersih !== bulanFilter) return false;
       if (tahunFilter && thnBersih !== tahunFilter) return false;
       return true;
     }
+	
+	function normalisasiPeriodeLaporan(val, fallbackTgl = "") {
+      const str = String(val || "").trim();
+      const matchIso = str.match(/^(\d{4})-(\d{1,2})/);
+      if (matchIso) {
+        return `${matchIso[1]}-${String(matchIso[2]).padStart(2, "0")}`;
+      }
 
-    function hitungDanRenderLaporan() {
+      const tgl = new Date(str);
+      if (!isNaN(tgl.getTime())) {
+        const thn = tgl.getFullYear();
+        const bln = String(tgl.getMonth() + 1).padStart(2, "0");
+        return `${thn}-${bln}`;
+      }
+
+      const fb = String(fallbackTgl || "").trim();
+      const matchFb = fb.match(/^(\d{4})-(\d{1,2})/);
+      if (matchFb) {
+        return `${matchFb[1]}-${String(matchFb[2]).padStart(2, "0")}`;
+      }
+
+      return str;
+    }
+
+    function xxxhitungDanRenderLaporan() {
       const q = String(document.getElementById("inputCari").value || "").toLowerCase().trim();
+	  //const q = adalahRoleMemberAktif()
       const transaksiGabung = [];
 
       let sumBulanan = 0;
@@ -615,6 +780,165 @@
       renderTabelTransaksi(transaksiGabung);
     }
 
+	function hitungDanRenderLaporan() {
+      const q = String(document.getElementById("inputCari").value || "").toLowerCase().trim();
+      const transaksiGabung = [];
+
+      let sumBulanan = 0;
+      let cntBulanan = 0;
+
+      rawBulanan.forEach(item => {
+        if (!cocokFilterPeriode(item.tgl_bayar, item.periode_bln, "")) return;
+        const nominal = Number(item.nominal) || 0;
+        const ket = [item.nama_member, item.id_member, item.periode_bln, item.keterangan].filter(Boolean).join(" - ");
+        if (q && !ket.toLowerCase().includes(q) && !"iuran bulanan".includes(q)) return;
+
+        sumBulanan += nominal;
+        cntBulanan += 1;
+        transaksiGabung.push({
+          tgl: String(item.tgl_bayar || item.periode_bln || "").trim(),
+          jenis: "IURAN BULANAN",
+          arah: "masuk",
+          rincian: ket || "IURAN BULANAN",
+          masuk: nominal,
+          keluar: 0
+        });
+      });
+
+      let sumTahunan = 0;
+      let cntTahunan = 0;
+
+      rawTahunan.forEach(item => {
+        if (!cocokFilterPeriode(item.tgl_bayar, "", item.periode_thn)) return;
+        const nominal = Number(item.nominal) || 0;
+        const ket = [item.nama_member, item.id_member, item.periode_thn, item.keterangan].filter(Boolean).join(" - ");
+        if (q && !ket.toLowerCase().includes(q) && !"iuran tahunan".includes(q)) return;
+
+        sumTahunan += nominal;
+        cntTahunan += 1;
+        transaksiGabung.push({
+          tgl: String(item.tgl_bayar || item.periode_thn || "").trim(),
+          jenis: "IURAN TAHUNAN",
+          arah: "masuk",
+          rincian: ket || "IURAN TAHUNAN",
+          masuk: nominal,
+          keluar: 0
+        });
+      });
+
+      let sumPemasukan = 0;
+      let cntPemasukan = 0;
+	  const rekapTipePemasukan = {};
+
+      (Array.isArray(rawPemasukan) ? rawPemasukan : []).forEach(item => {
+		const periodeNorm = normalisasiPeriodeLaporan(item.periode_bln, item.tgl_masuk);
+        //if (!cocokFilterPeriode(item.tgl_masuk, item.periode_bln, "")) return;
+		if (!cocokFilterPeriode(item.tgl_masuk, periodeNorm, "")) return;
+        const nominal = Number(item.nominal) || 0;
+        const tipe = String(item.tipe || "PEMASUKAN DANA").trim().toUpperCase() || "PEMASUKAN DANA";
+        const ket = [tipe, item.keterangan, item.penanggung_jawab, item.user_login]
+          .filter(Boolean)
+          .map(v => String(v).trim().toUpperCase())
+          .join(" - ");
+        if (
+          q &&
+          !ket.toLowerCase().includes(q) &&
+          !"pemasukan dana".includes(q) &&
+          !"pemasukan".includes(q)
+        ) return;
+
+        sumPemasukan += nominal;
+        cntPemasukan += 1;
+		
+		if (!rekapTipePemasukan[tipe]) {
+          rekapTipePemasukan[tipe] = { tipe, jumlah: 0, total: 0 };
+        }
+        rekapTipePemasukan[tipe].jumlah += 1;
+        rekapTipePemasukan[tipe].total += nominal;
+		
+        transaksiGabung.push({
+          tgl: String(item.tgl_masuk || periodeNorm || "").trim(),
+          jenis: "PEMASUKAN DANA",
+          arah: "masuk",
+          rincian: ket || tipe,
+          masuk: nominal,
+          keluar: 0
+        });
+      });
+
+      let sumPenggunaan = 0;
+      let cntPenggunaan = 0;
+      const rekapTipe = {};
+
+      rawPenggunaan.forEach(item => {
+        if (!cocokFilterPeriode(item.tgl_pakai, item.periode_bln, "")) return;
+        const nominal = Number(item.nominal) || 0;
+        const tipe = String(item.tipe || "LAINNYA").trim() || "LAINNYA";
+        const ket = [tipe, item.keterangan, item.penanggung_jawab].filter(Boolean).join(" - ");
+        if (q && !ket.toLowerCase().includes(q) && !"penggunaan dana".includes(q)) return;
+
+        sumPenggunaan += nominal;
+        cntPenggunaan += 1;
+
+        if (!rekapTipe[tipe]) {
+          rekapTipe[tipe] = { tipe, jumlah: 0, total: 0 };
+        }
+        rekapTipe[tipe].jumlah += 1;
+        rekapTipe[tipe].total += nominal;
+
+        transaksiGabung.push({
+          tgl: String(item.tgl_pakai || item.periode_bln || "").trim(),
+          jenis: "PENGGUNAAN DANA",
+          arah: "keluar",
+          rincian: ket || tipe,
+          masuk: 0,
+          keluar: nominal
+        });
+      });
+
+      const saldo = sumBulanan + sumTahunan + sumPemasukan - sumPenggunaan;
+
+      document.getElementById("totalIuranBulanan").textContent = formatRupiah(sumBulanan);
+      document.getElementById("countIuranBulanan").textContent = `${cntBulanan} transaksi`;
+
+      document.getElementById("totalIuranTahunan").textContent = formatRupiah(sumTahunan);
+      document.getElementById("countIuranTahunan").textContent = `${cntTahunan} transaksi`;
+
+      const elTotalPemasukan = document.getElementById("totalPemasukanDana");
+      if (elTotalPemasukan) elTotalPemasukan.textContent = formatRupiah(sumPemasukan);
+
+      const elCountPemasukan = document.getElementById("countPemasukanDana");
+      if (elCountPemasukan) elCountPemasukan.textContent = `${cntPemasukan} transaksi`;
+
+      document.getElementById("totalPenggunaanDana").textContent = formatRupiah(sumPenggunaan);
+      document.getElementById("countPenggunaanDana").textContent = `${cntPenggunaan} transaksi`;
+
+      document.getElementById("saldoKas").textContent = formatRupiah(saldo);
+	  
+	  renderTabelPemasukanTipe(Object.values(rekapTipePemasukan));		
+      renderTabelTipe(Object.values(rekapTipe));
+      renderTabelTransaksi(transaksiGabung);
+    }
+	
+	function renderTabelPemasukanTipe(daftarTipe) {
+      const tbody = document.getElementById("tabelRekapTipePemasukan");
+      if (!tbody) return;
+
+      if (!daftarTipe.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Tidak ada data pemasukan dana pada periode ini.</td></tr>';
+        return;
+      }
+
+      daftarTipe.sort((a, b) => b.total - a.total);
+      tbody.innerHTML = daftarTipe.map(row => `
+        <tr>
+          <td><span class="badge-in">${escapeHtml(row.tipe)}</span></td>
+          <td class="num">${escapeHtml(row.jumlah)}</td>
+          <td class="num">${escapeHtml(formatRupiah(row.total))}</td>
+        </tr>
+      `).join("");
+    }
+	
     function renderTabelTipe(daftarTipe) {
       const tbody = document.getElementById("tabelRekapTipe");
       if (!daftarTipe.length) {
@@ -700,25 +1024,9 @@
       document.title = judulAsli;
     }
 
-	function aturAksesInputCari() {
-      const elCari = document.getElementById("inputCari");
-      if (!elCari) return;
-
-      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : sesiAktifHalaman;
-      const tipe = String(sesi?.tipe || sesi?.role || "").trim().toLowerCase();
-      const adalahMember = tipe === "member" || tipe === "anggota";
-
-      if (adalahMember) {
-        elCari.disabled = true;
-        elCari.placeholder = "Pencarian teks khusus admin";
-      } else {
-        elCari.disabled = false;
-        elCari.placeholder = "Cari nama member, tipe, atau keterangan...";
-      }
-    }
-
     const sesiAktifHalaman = cekSesiAtauRedirect();
     if (sesiAktifHalaman) {
+	  //terapkanAksesPencarianMember();
 	  aturAksesInputCari();
       document.getElementById("filterTahun").value = ambilTahunLokal();
       muatLaporan();
