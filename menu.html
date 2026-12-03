@@ -158,7 +158,7 @@
     </div>
 
     <div class="menu-grid">
-      <a href="member.html" onclick="return bukaHalaman('member.html')" class="menu-card">
+      <a href="member.html" onclick="return bukaHalaman('member.html',false)" class="menu-card">
         <span class="menu-tag">Data Master</span>
         <div class="menu-title">Data Anggota</div>
         <p class="menu-desc">Kelola Identitas Anggota Kongsi Kematian Mesjid Darul Jamil.</p>
@@ -204,8 +204,7 @@
   </script>
   
   <script>
-
-  document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
 	if (typeof adalahUserMemberHub !== "function" || !adalahUserMemberHub()) return;
 
 	const daftarDibatasi =
@@ -224,7 +223,7 @@
 		}
 	});
 	});
-	  
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(err => {
