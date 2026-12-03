@@ -15,6 +15,7 @@ const MH_CONFIG = {
     MEMBER: "Member",
     IURAN: "Iuran",
     PENGGUNAAN_DANA: "PenggunaanDana",
+    PEMASUKAN_DANA: "PemasukanDana",
     USER: "User"
   }
 };
