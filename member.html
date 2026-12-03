@@ -436,8 +436,23 @@
       }
     }
 
+    function sembunyikanTombolTambahUntukMember() {
+		  const isMember = typeof adalahUserMemberHub === "function" && adalahUserMemberHub();
+		  if (!isMember) return;
+
+		  // Sembunyikan tombol + Tambah Anggota di bagian atas
+		  document.querySelectorAll(".btn-add").forEach(btn => {
+		    const onclickStr = String(btn.getAttribute("onclick") || "").toLowerCase();
+		    const teks = String(btn.textContent || "").toLowerCase();
+		    if (onclickStr.includes("bukamodaltambah") || teks.includes("tambah anggota")) {
+			    btn.style.display = "none";
+		    }
+		  });
+	  }
+
     const sesi = cekSesiAtauRedirect();
     if (sesi) {
+      sembunyikanTombolTambahUntukMember();
       muatDataMember();
     }
   </script>
