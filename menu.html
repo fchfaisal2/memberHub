@@ -429,7 +429,7 @@
 	const daftarDibatasi =
     typeof MH_CONFIG !== "undefined" && Array.isArray(MH_CONFIG.HALAMAN_DIBATASI_MEMBER)
       ? MH_CONFIG.HALAMAN_DIBATASI_MEMBER.map(item => String(item).toLowerCase())
-      : ["tunggakan_member.html", "tambah_iuran_bulanan.html", "tambah_iuran_tahunan.html"];
+      : ["tunggakan_member.html", "tambah_iuran_bulanan.html", "tambah_iuran_tahunan.html", "iuran_bulanan_audit.html", "iuran_tahunan_audit.html"];
 
 	document.querySelectorAll("a, button").forEach(el => {
 		const href = String(el.getAttribute("href") || "").toLowerCase();
