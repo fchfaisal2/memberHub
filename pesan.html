@@ -264,6 +264,23 @@
         max-width: 92%;
       }
     }
+	
+	.status-read {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: bold;
+    }
+    .status-read.baru {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .status-read.dibaca {
+      background: #f1f5f9;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
@@ -358,6 +375,7 @@
 	
 	let daftarIdPesanDikenal = new Set();
     let sudahInisialisasiDaftarPesan = false;
+	let sedangMenandaiRead = false;
 
     function ambilKunciUnikPesan(item, index = 0) {
       if (item && item.id_pesan !== undefined && item.id_pesan !== null && String(item.id_pesan).trim() !== "") {
@@ -384,13 +402,15 @@
       }
     }
 
-    function tampilkanNotifikasiPesanMasuk(item) {
+    
+	function tampilkanNotifikasiPesanMasuk(item) {
       const asal = String(item?.id_member_asal || "").trim();
-      const labelAsal = typeof formatIdentitasMember === "function" ? formatIdentitasMember(asal) : (asal || "Pesan Baru");
+      const labelAsal = typeof formatIdentitasMember === "function"
+        ? formatIdentitasMember(asal)
+        : (asal || "Pesan Baru");
       const teks = String(item?.pesan || "").trim();
       const ringkasan = teks.length > 90 ? teks.slice(0, 90) + "..." : teks;
 
-      // Getar ringan di perangkat Android jika didukung
       if (navigator.vibrate) {
         navigator.vibrate(120);
       }
@@ -410,7 +430,7 @@
         }
       }
     }
-
+	
     function buatSidikJariPesan(list) {
       if (!Array.isArray(list)) return "";
       return list
@@ -424,7 +444,66 @@
         ].join("|"))
         .join("||");
     }
+	
+	function normalisasiStatusRead(val) {
+      return String(val || "N").trim().toUpperCase() === "Y" ? "Y" : "N";
+    }
 
+    
+	async function tandaiPesanSudahDibacaDiServer(list) {
+      if (sedangMenandaiRead || typeof kirimDataMemberHub !== "function") return;
+      if (!Array.isArray(list) || list.length === 0) return;
+
+      const idAktifNorm = normalisasiIdRelasi(profilSesi?.idMember);
+      const userAktifLower = String(profilSesi?.user || "").trim().toLowerCase();
+
+      const pesanMasukBelumDibaca = list.filter(item => {
+        if (normalisasiStatusRead(item.read) === "Y") return false;
+
+        const asal = String(item.id_member_asal || "").trim();
+        const asalNorm = normalisasiIdRelasi(asal);
+        const tujuanNorm = normalisasiIdRelasi(item.id_member_tujuan);
+
+        if (profilSesi?.isMember) {
+          return tujuanNorm === idAktifNorm && asalNorm !== idAktifNorm;
+        }
+        return asal.toLowerCase() !== "admin" && asal.toLowerCase() !== userAktifLower;
+      });
+
+      if (pesanMasukBelumDibaca.length === 0) return;
+
+      const idPesanList = pesanMasukBelumDibaca
+        .map(item => String(item.id_pesan || "").trim())
+        .filter(Boolean);
+
+      if (idPesanList.length === 0) return;
+
+      sedangMenandaiRead = true;
+      try {
+        const res = await kirimDataMemberHub({
+          action: "tandai_pesan_dibaca",
+          id_pesan_list: idPesanList,
+          role: profilSesi.role,
+          id_member: profilSesi.idMember,
+          user_login: profilSesi.user
+        });
+
+        if (res && res.status === "success") {
+          pesanMasukBelumDibaca.forEach(item => {
+            item.read = "Y";
+          });
+          sidikJariPesanTerakhir = buatSidikJariPesan(semuaPesan);
+          if (typeof renderDaftarPesan === "function") {
+            renderDaftarPesan(semuaPesan);
+          }
+        }
+      } catch (err) {
+        console.warn("Gagal memperbarui status read:", err);
+      } finally {
+        sedangMenandaiRead = false;
+      }
+    }
+	
     function ambilProfilAktif() {
       const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {};
       const user = String(sesi?.user || sesi?.username || localStorage.getItem("memberhub_user") || "").trim();
@@ -609,8 +688,8 @@
         .replace(/"/g, "&quot;");
     }
 
-    
-    function renderDaftarPesan(daftar) {
+        
+	function renderDaftarPesan(daftar) {
       const container = document.getElementById("daftarPesan");
       if (!container) return;
 
@@ -622,19 +701,24 @@
       container.innerHTML = "";
 
       daftar.forEach(item => {
+        // 1. Ambil nilai mentah dari objek pesan
         const asal = String(item.id_member_asal || "").trim();
         const tujuan = String(item.id_member_tujuan || "").trim();
         const tgl = String(item.tgl || item.updated || "").trim();
         const teks = String(item.pesan || "").trim();
+        const statusRead = normalisasiStatusRead(item.read);
 
+        // 2. Samakan format ID dan username untuk perbandingan logika
         const asalNorm = normalisasiIdRelasi(asal);
         const tujuanNorm = normalisasiIdRelasi(tujuan);
         const idAktifNorm = normalisasiIdRelasi(profilSesi?.idMember);
         const userAktifNorm = String(profilSesi?.user || "").trim().toLowerCase();
 
+        // 3. Ubah ID menjadi label yang mudah dibaca (misal: "M01 - Budi" atau "ALL (Semua Member)")
         const labelAsal = formatIdentitasMember(asal);
         const labelTujuan = formatIdentitasMember(tujuan);
 
+        // 4. Tentukan apakah pesan ini dikirim oleh pengguna yang sedang login
         const adalahPesanKeluar = profilSesi?.isMember
           ? (asalNorm !== "" && asalNorm === idAktifNorm)
           : (
@@ -642,16 +726,27 @@
               (asal.toLowerCase() === "admin" && userAktifNorm === "admin")
             );
 
+        // 5. Buat elemen bubble chat
         const div = document.createElement("div");
         div.className = "chat-item" + (adalahPesanKeluar ? " keluar" : "");
 
+        // 6. Tampilkan badge status baca (hanya relevan untuk pesan masuk)
+        let badgeReadHtml = "";
+        if (!adalahPesanKeluar) {
+          badgeReadHtml = statusRead === "N"
+            ? ' <span class="status-read baru">Baru</span>'
+            : ' <span class="status-read dibaca">Dibaca</span>';
+        }
+
+        // 7. Buat header metadata (pengirim, tujuan, status baca, dan tanggal)
         const meta = document.createElement("div");
         meta.className = "chat-meta";
         meta.innerHTML = `
-          <span><strong>Dari:</strong> ${escapeHtml(labelAsal)} &rarr; <strong>Kepada:</strong> ${escapeHtml(labelTujuan)}</span>
+          <span><strong>Dari:</strong> ${escapeHtml(labelAsal)} &rarr; <strong>Kepada:</strong> ${escapeHtml(labelTujuan)}${badgeReadHtml}</span>
           <span>${escapeHtml(tgl)}</span>
         `;
 
+        // 8. Buat isi pesan (pakai textContent agar aman dari karakter khusus/HTML)
         const body = document.createElement("div");
         body.className = "chat-body";
         body.textContent = teks;
@@ -659,6 +754,7 @@
         div.appendChild(meta);
         div.appendChild(body);
 
+        // 9. Tentukan apakah bubble boleh menampilkan tombol Reply
         const bolehAdaTombolReply = profilSesi?.isMember
           ? (
               tujuanNorm !== "" &&
@@ -684,11 +780,11 @@
         container.appendChild(div);
       });
 
+      // Otomatis gulir ke pesan paling bawah
       container.scrollTop = container.scrollHeight;
     }
 	
-	
-	
+		
 	async function muatPesan(options = {}) {
       const silent = Boolean(options && options.silent);
       const container = document.getElementById("daftarPesan");
@@ -714,6 +810,11 @@
             ? res.pesan
             : (Array.isArray(res.data) ? res.data : []);
 
+          list = list.map(item => ({
+            ...item,
+            read: normalisasiStatusRead(item?.read)
+          }));
+
           if (profilSesi.isMember && profilSesi.idMember) {
             const idAktif = normalisasiIdRelasi(profilSesi.idMember);
             list = list.filter(p => {
@@ -732,16 +833,22 @@
             sudahInisialisasiDaftarPesan = true;
           } else if (silent) {
             const idAktifNorm = normalisasiIdRelasi(profilSesi?.idMember);
+            const userAktifLower = String(profilSesi?.user || "").trim().toLowerCase();
+
             const pesanBaruMasuk = list.filter((item, idx) => {
               const kunci = ambilKunciUnikPesan(item, idx);
               if (daftarIdPesanDikenal.has(kunci)) return false;
 
-              const asalNorm = normalisasiIdRelasi(item?.id_member_asal);
+              const asal = String(item?.id_member_asal || "").trim();
+              const asalNorm = normalisasiIdRelasi(asal);
               const adalahMilikSendiri = profilSesi?.isMember
                 ? (asalNorm !== "" && asalNorm === idAktifNorm)
-                : false;
+                : (
+                    (asalNorm !== "" && idAktifNorm !== "" && asalNorm === idAktifNorm) ||
+                    asal.toLowerCase() === userAktifLower
+                  );
 
-              return !adalahMilikSendiri;
+              return !adalahMilikSendiri && normalisasiStatusRead(item?.read) === "N";
             });
 
             daftarIdPesanDikenal = kunciSaatIni;
@@ -758,7 +865,6 @@
           const adaPerubahan = sidikBaru !== sidikJariPesanTerakhir;
 
           semuaPesan = list;
-		  tandaiPesanSudahDibaca(semuaPesan);
           sidikJariPesanTerakhir = sidikBaru;
 
           if (adaPerubahan || !silent) {
@@ -767,6 +873,8 @@
               perbaruiOpsiBalasanMember(semuaPesan);
             }
           }
+
+          await tandaiPesanSudahDibacaDiServer(semuaPesan);
         } else if (!silent) {
           container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(res?.message || "Respon tidak valid")}</div>`;
         }
