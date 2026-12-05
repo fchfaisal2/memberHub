@@ -267,6 +267,11 @@
       }
       return str;
     }
+	
+	function normalisasiStatusReadMenu(nilai) {
+      return String(nilai || "N").trim().toUpperCase() === "Y" ? "Y" : "N";
+    }
+	
 
     function ambilProfilMenu() {
       const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {};
@@ -306,7 +311,7 @@
       }
     }
 
-    async function muatBadgePesanMenu() {
+    async function xxxmuatBadgePesanMenu() {
       if (typeof kirimDataMemberHub !== "function") return;
       const profil = ambilProfilMenu();
       if (!profil.user && !profil.idMember) return;
@@ -360,6 +365,52 @@
       }
     }
 
+	async function muatBadgePesanMenu() {
+      if (typeof kirimDataMemberHub !== "function") return;
+      const profil = ambilProfilMenu();
+      if (!profil.user && !profil.idMember) return;
+
+      try {
+        const res = await kirimDataMemberHub({
+          action: "get_pesan",
+          user_login: profil.user,
+          role: profil.role,
+          id_member: profil.idMember
+        });
+
+        if (!res || res.status !== "success") return;
+
+        let list = Array.isArray(res.pesan)
+          ? res.pesan
+          : (Array.isArray(res.data) ? res.data : []);
+
+        const idAktifNorm = normalisasiIdMenu(profil.idMember);
+        const userAktifLower = profil.user.toLowerCase();
+
+        const pesanMasukBelumDibaca = list.filter(p => {
+          if (normalisasiStatusReadMenu(p.read) !== "N") return false;
+
+          const asal = String(p.id_member_asal || "").trim();
+          const asalNorm = normalisasiIdMenu(asal);
+          const tujuanNorm = normalisasiIdMenu(p.id_member_tujuan);
+
+          if (profil.isMember && idAktifNorm) {
+            return tujuanNorm === idAktifNorm && asalNorm !== idAktifNorm;
+          }
+
+          const bukanDiriSendiri =
+            (idAktifNorm ? asalNorm !== idAktifNorm : true) &&
+            (userAktifLower ? asal.toLowerCase() !== userAktifLower : true) &&
+            asal.toLowerCase() !== "admin";
+          return bukanDiriSendiri;
+        });
+
+        perbaruiTampilanBadgeMenu(pesanMasukBelumDibaca.length);
+      } catch (err) {
+        console.warn("Gagal memuat badge pesan di menu:", err);
+      }
+    }
+	
     document.addEventListener("DOMContentLoaded", function () {
       muatBadgePesanMenu();
     });
