@@ -16,10 +16,16 @@
       font-family: Arial, sans-serif;
       background: #f1f5f9;
       color: #0f172a;
-    }
+	  display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+	}
     .container {
+	  width: 100%;
       max-width: 780px;
       margin: 0 auto;
+	  flex: 1 0 auto;
     }
     .session-bar {
       display: none;
@@ -125,7 +131,7 @@
       color: #475569;
       line-height: 1.45;
     }
-
+	
 	.login-footer,
 	.app-footer {
 		display: block;
@@ -138,6 +144,36 @@
 		line-height: 1.4;
 		color: #64748b;
 	}
+	
+	.menu-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .menu-card-head .menu-tag {
+      margin-bottom: 0;
+    }
+    .badge-pesan {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1;
+    }
+    .badge-pesan.aktif {
+      display: inline-flex;
+    }
+	
+	
   </style>
 </head>
 <body>
@@ -153,7 +189,7 @@
     </div>
 
     <div class="header-card">
-      <h1>MemberHUB KKMDJ</h1>
+      <h1>MemberHUB</h1>
       <p>Sistem pengelolaan data anggota, pencatatan iuran bulanan &amp; tahunan, serta penggunaan dana iuran Kongsi Kematian Mesjid Darul Jamil</p>
     </div>
 
@@ -161,7 +197,7 @@
       <a href="member.html" onclick="return bukaHalaman('member.html',false)" class="menu-card">
         <span class="menu-tag">Data Master</span>
         <div class="menu-title">Data Anggota</div>
-        <p class="menu-desc">Kelola Identitas Anggota Kongsi Kematian Mesjid Darul Jamil.</p>
+        <p class="menu-desc">Kelola Identitas Anggota.</p>
       </a>
 
       <a href="iuran_bulanan.html" onclick="return bukaHalaman('iuran_bulanan.html')" class="menu-card">
@@ -175,7 +211,7 @@
         <div class="menu-title">Tunggakan Iuran Anggota</div>
         <p class="menu-desc">Catat tunggakan uang iuran bulanan anggota.</p>
       </a>
-
+	  
 	  <a href="pemasukan_dana.html" onclick="return bukaHalaman('pemasukan_dana.html')" class="menu-card">
         <span class="menu-tag">Pemasukan Kas</span>
         <div class="menu-title">Pemasukan Dana Kas</div>
@@ -187,11 +223,14 @@
         <div class="menu-title">Penggunaan Dana Kas</div>
         <p class="menu-desc">Catat pemakaian uang iuran anggota untuk kegiatan, operasional, atau kebutuhan bersama.</p>
       </a>
-
+	  
 	  <a href="pesan.html" onclick="return bukaHalaman('pesan.html')" class="menu-card">
-        <span class="menu-tag">Komunikasi</span>
+        <div class="menu-card-head">
+          <span class="menu-tag">Komunikasi</span>
+          <span id="badgePesanBaru" class="badge-pesan" aria-label="Pesan baru">0</span>
+        </div>
         <div class="menu-title">Pesan &amp; Balasan</div>
-        <p class="menu-desc">Kirim, baca, dan balas pesan antar-anggota maupun pengurus.</p>
+        <p class="menu-desc">Kirim, baca, dan balas pesan antar-anggota dengan pengurus.</p>
       </a>
 
       <a href="laporan.html" onclick="return bukaHalaman('laporan.html')" class="menu-card">
@@ -199,24 +238,136 @@
         <div class="menu-title">Laporan Keuangan</div>
         <p class="menu-desc">Pantau total iuran masuk, total penggunaan dana, dan posisi saldo kas terkini.</p>
       </a>
+	  
+	  
     </div>
   </div>
-
+  
   <footer class="login-footer">
     Copyright &copy;fchfaisal 2026
   </footer>
-
+  
+  
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/format.js"></script>
   <script src="assets/js/api.js"></script>
+  
   <script>
-    cekSesiAtauRedirect();
+	cekSesiAtauRedirect();
   </script>
   
   <script>
-document.addEventListener("DOMContentLoaded", function () {
+    function normalisasiIdMenu(nilai) {
+      const str = String(nilai ?? "").trim();
+      if (!str) return "";
+      if (/^\d+\.0+$/.test(str)) {
+        return str.replace(/\.0+$/, "");
+      }
+      return str;
+    }
+
+    function ambilProfilMenu() {
+      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {};
+      const user = String(sesi?.user || sesi?.username || localStorage.getItem("memberhub_user") || "").trim();
+      const role = String(sesi?.tipe || sesi?.role || localStorage.getItem("memberhub_user_tipe") || "").trim().toLowerCase();
+      let idMember = String(sesi?.id_member ?? sesi?.idMember ?? localStorage.getItem("memberhub_id_member") ?? "").trim();
+      if (idMember === "0") idMember = "";
+      const isMember = role === "member" || role === "anggota";
+      return { user, role, isMember, idMember };
+    }
+
+    function kunciTerakhirBacaPesan(profil) {
+      const identitas = profil.isMember
+        ? (normalisasiIdMenu(profil.idMember) || profil.user || "member")
+        : (profil.user || "admin");
+      return `memberhub_last_seen_pesan_${profil.role || "user"}_${identitas}`.toLowerCase();
+    }
+
+    function parseWaktuPesan(item, index = 0) {
+      const raw = String(item?.tgl || item?.updated || "").trim();
+      const parsed = Date.parse(raw);
+      if (!Number.isNaN(parsed)) return parsed;
+      return index;
+    }
+
+    function perbaruiTampilanBadgeMenu(jumlah) {
+      const badge = document.getElementById("badgePesanBaru");
+      if (!badge) return;
+
+      const n = Number(jumlah) || 0;
+      if (n > 0) {
+        badge.textContent = n > 99 ? "99+" : String(n);
+        badge.classList.add("aktif");
+      } else {
+        badge.textContent = "0";
+        badge.classList.remove("aktif");
+      }
+    }
+
+    async function muatBadgePesanMenu() {
+      if (typeof kirimDataMemberHub !== "function") return;
+      const profil = ambilProfilMenu();
+      if (!profil.user && !profil.idMember) return;
+
+      try {
+        const res = await kirimDataMemberHub({
+          action: "get_pesan",
+          user_login: profil.user,
+          role: profil.role,
+          id_member: profil.idMember
+        });
+
+        if (!res || res.status !== "success") return;
+
+        let list = Array.isArray(res.pesan)
+          ? res.pesan
+          : (Array.isArray(res.data) ? res.data : []);
+
+        const idAktifNorm = normalisasiIdMenu(profil.idMember);
+        const userAktifLower = profil.user.toLowerCase();
+
+        if (profil.isMember && idAktifNorm) {
+          list = list.filter(p => {
+            const tujuan = normalisasiIdMenu(p.id_member_tujuan);
+            const asal = normalisasiIdMenu(p.id_member_asal);
+            return tujuan === idAktifNorm && asal !== idAktifNorm;
+          });
+        } else {
+          list = list.filter(p => {
+            const asal = String(p.id_member_asal || "").trim();
+            const asalNorm = normalisasiIdMenu(asal);
+            const bukanDiriSendiri =
+              (idAktifNorm ? asalNorm !== idAktifNorm : true) &&
+              (userAktifLower ? asal.toLowerCase() !== userAktifLower : true) &&
+              asal.toLowerCase() !== "admin";
+            return bukanDiriSendiri;
+          });
+        }
+
+        const keyStorage = kunciTerakhirBacaPesan(profil);
+        const terakhirDilihat = Number(localStorage.getItem(keyStorage) || "0");
+
+        const jumlahBaru = list.filter((item, idx) => {
+          const waktu = parseWaktuPesan(item, idx);
+          return waktu > terakhirDilihat;
+        }).length;
+
+        perbaruiTampilanBadgeMenu(jumlahBaru);
+      } catch (err) {
+        console.warn("Gagal memuat badge pesan di menu:", err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      muatBadgePesanMenu();
+    });
+  </script>
+  
+  <script>
+  
+	document.addEventListener("DOMContentLoaded", function () {
 	if (typeof adalahUserMemberHub !== "function" || !adalahUserMemberHub()) return;
 
 	const daftarDibatasi =
