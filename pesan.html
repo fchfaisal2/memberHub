@@ -687,62 +687,24 @@
       container.scrollTop = container.scrollHeight;
     }
 	
-	async function xxxmuatPesan(options = {}) {
-      const silent = Boolean(options && options.silent);
-      const container = document.getElementById("daftarPesan");
-      if (!container) return;
+	function tandaiPesanSudahDibaca(list) {
+      const keyStorage = `memberhub_last_seen_pesan_${profilSesi.role || "user"}_${
+        profilSesi.isMember
+          ? (normalisasiIdRelasi(profilSesi.idMember) || profilSesi.user || "member")
+          : (profilSesi.user || "admin")
+      }`.toLowerCase();
 
-      if (sedangMemuatPesan) return;
-      sedangMemuatPesan = true;
-
-      if (!silent) {
-        container.innerHTML = '<div class="chat-item">Memuat pesan...</div>';
-      }
-
-      try {
-        const res = await kirimDataMemberHub({
-          action: "get_pesan",
-          user_login: profilSesi.user,
-          role: profilSesi.role,
-          id_member: profilSesi.idMember
+      let maxWaktu = Date.now();
+      if (Array.isArray(list) && list.length > 0) {
+        list.forEach((item, idx) => {
+          const raw = String(item?.tgl || item?.updated || "").trim();
+          const parsed = Date.parse(raw);
+          const kandidat = !Number.isNaN(parsed) ? parsed : (Date.now() + idx);
+          if (kandidat > maxWaktu) maxWaktu = kandidat;
         });
-
-        if (res && res.status === "success") {
-          let list = Array.isArray(res.pesan) ? res.pesan : (Array.isArray(res.data) ? res.data : []);
-
-          if (profilSesi.isMember && profilSesi.idMember) {
-            const idAktif = normalisasiIdRelasi(profilSesi.idMember);
-            list = list.filter(p => {
-              const tujuan = normalisasiIdRelasi(p.id_member_tujuan);
-              const asal = normalisasiIdRelasi(p.id_member_asal);
-              return tujuan === idAktif || asal === idAktif;
-            });
-          }
-
-          const sidikBaru = buatSidikJariPesan(list);
-          const adaPerubahan = sidikBaru !== sidikJariPesanTerakhir;
-
-          semuaPesan = list;
-          sidikJariPesanTerakhir = sidikBaru;
-
-          if (adaPerubahan || !silent) {
-            renderDaftarPesan(semuaPesan);
-            if (typeof perbaruiOpsiBalasanMember === "function") {
-              perbaruiOpsiBalasanMember(semuaPesan);
-            }
-          }
-        } else if (!silent) {
-          container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(res?.message || "Respon tidak valid")}</div>`;
-        }
-      } catch (err) {
-        if (!silent) {
-          container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(err.message || String(err))}</div>`;
-        } else {
-          console.warn("Auto-refresh pesan tertunda:", err);
-        }
-      } finally {
-        sedangMemuatPesan = false;
       }
+
+      localStorage.setItem(keyStorage, String(maxWaktu));
     }
 	
 	async function muatPesan(options = {}) {
