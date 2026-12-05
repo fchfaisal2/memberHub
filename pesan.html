@@ -3,149 +3,267 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pesan - MemberHUB</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>MemberHub — Pesan &amp; Balasan</title>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
     }
-
-    /* Menyamakan lebar kontainer agar tidak terlalu melebar seperti menu.html */
-    .pesan-wrap {
-      width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
+    body {
+      margin: 0;
+      padding: 20px 14px 36px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
     }
-
-    .pesan-header-card {
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      flex: 1 0 auto;
+    }
+    .session-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: #334155;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .session-info strong {
+      color: #0f172a;
+    }
+    .btn-logout {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #dc2626;
+      cursor: pointer;
+    }
+    .btn-logout:hover {
+      background: #b91c1c;
+    }
+    .btn-logout:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .header-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .header-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #0f172a;
+    }
+    .header-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .menu-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-bottom: 10px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 10px;
       margin-bottom: 14px;
     }
-
-    .pesan-header-card h1 {
-      margin: 0 0 4px 0;
-      font-size: clamp(1.25rem, 3.5vw, 1.65rem);
-    }
-
-    .pesan-role-note {
-      margin: 0;
+    .btn-back {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 14px;
       font-size: 13px;
-      opacity: 0.92;
+      font-weight: bold;
+      color: #0f172a;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-
+    .btn-back:hover {
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card-section-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #0f172a;
+    }
     .chat-box {
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
       background: #f8fafc;
-      height: clamp(220px, 42vh, 360px);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      max-height: 360px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-
     .chat-item {
       max-width: 85%;
       align-self: flex-start;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
       background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
-
     .chat-item.keluar {
       align-self: flex-end;
-      background: #ecfeff;
-      border-color: #a5f3fc;
+      background: #eff6ff;
+      border-color: #bfdbfe;
     }
-
     .chat-meta {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 4px 10px;
       font-size: 11.5px;
-      color: #64748b;
+      color: #475569;
       margin-bottom: 5px;
     }
-
     .chat-body {
       font-size: 14px;
-      line-height: 1.45;
       color: #0f172a;
+      line-height: 1.45;
       white-space: pre-wrap;
       word-break: break-word;
     }
-
     .btn-balas {
-      margin-top: 7px;
+      margin-top: 8px;
       padding: 5px 10px;
       font-size: 12px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
+      font-weight: bold;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
       cursor: pointer;
     }
-
-    .pesan-form-card {
-      margin-top: 14px;
+    .btn-balas:hover {
+      background: #dbeafe;
     }
-
-    .pesan-form-card .form-group {
+    .form-group {
       margin-bottom: 12px;
     }
-
-    .pesan-form-card label {
+    .form-group label {
       display: block;
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 5px;
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 6px;
     }
-
-    .pesan-form-card select,
-    .pesan-form-card textarea {
+    .form-group select,
+    .form-group textarea {
       width: 100%;
-      font-size: 14.5px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      color: #0f172a;
       background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
     }
-
-    .pesan-form-card select {
-      min-height: 40px;
-      padding: 8px 10px;
+    .form-group select {
+      padding: 9px 12px;
     }
-
-    .pesan-form-card textarea {
-      padding: 9px 11px;
-      min-height: 70px;
+    .form-group textarea {
+      padding: 10px 12px;
+      min-height: 76px;
       resize: vertical;
     }
-
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .btn-submit {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #2563eb;
+      cursor: pointer;
+    }
+    .btn-submit:hover {
+      background: #1d4ed8;
+    }
+    .btn-submit:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .login-footer,
+    .app-footer {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin: 18px auto 12px;
+      padding: 8px 16px;
+      text-align: center !important;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #64748b;
+    }
     @media (max-width: 600px) {
-      .pesan-wrap {
-        padding: 0 4px;
+      body {
+        padding: 14px 10px 28px;
       }
-
-      .top-actions {
-        display: flex;
-        gap: 8px;
+      .header-card,
+      .card {
+        padding: 15px;
+        border-radius: 12px;
       }
-
       .top-actions .btn-back {
         flex: 1;
         text-align: center;
+        padding: 8px 10px;
         font-size: 12.5px;
-        padding: 8px;
       }
-
       .chat-box {
-        height: clamp(190px, 34vh, 280px);
-        padding: 10px;
+        max-height: 280px;
       }
-
       .chat-item {
         max-width: 92%;
       }
@@ -154,69 +272,68 @@
 </head>
 <body>
   <div class="container">
-    <div class="pesan-wrap">
-      <div id="sessionBar" class="session-bar">
-        <div class="session-info">
-          Login sebagai: <strong id="label_user_aktif">-</strong>
-          <span id="label_role_aktif"></span>
+    <div id="sessionBar" class="session-bar">
+      <div class="session-info">
+        Login sebagai: <strong id="label_user_aktif">-</strong>
+        <span id="label_role_aktif"></span>
+      </div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">
+        Keluar Sesi
+      </button>
+    </div>
+
+    <div class="header-card">
+      <span class="menu-tag">Komunikasi</span>
+      <h1>Pesan &amp; Balasan</h1>
+      <p id="infoHakAkses">Memuat status akses...</p>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
+        &larr; Menu Utama
+      </button>
+      <button type="button" class="btn-back" onclick="muatPesan()">
+        Refresh Pesan
+      </button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-section-title">Riwayat Pesan</h2>
+      <div id="daftarPesan" class="chat-box">
+        <div class="chat-item">Memuat pesan...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-section-title" id="judulFormPesan">Kirim / Balas Pesan</h2>
+      <form id="formPesan" onsubmit="kirimPesan(event)">
+        <div class="form-group" id="grupTujuanAdmin" style="display: none;">
+          <label for="tujuan_admin">Tujuan Pesan (id_member_tujuan)</label>
+          <select id="tujuan_admin">
+            <option value="">-- Pilih Member atau ALL --</option>
+            <option value="ALL">ALL (Semua Member)</option>
+          </select>
         </div>
-        <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">
-          Keluar Sesi
-        </button>
-      </div>
 
-      <div class="header-card pesan-header-card">
-        <h1>Pesan &amp; Balasan</h1>
-        <p id="infoHakAkses" class="pesan-role-note">Memuat status akses...</p>
-      </div>
-
-      <div class="top-actions">
-        <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
-          &larr; Kembali ke Menu Utama
-        </button>
-        <button type="button" class="btn-back" onclick="muatPesan()">
-          Refresh Pesan
-        </button>
-      </div>
-
-      <div class="card">
-        <div id="daftarPesan" class="chat-box">
-          <div class="chat-item">Memuat pesan...</div>
+        <div class="form-group" id="grupTujuanMember" style="display: none;">
+          <label for="tujuan_member">Balas Kepada (id_member_tujuan)</label>
+          <select id="tujuan_member"></select>
         </div>
-      </div>
 
-      <div class="card pesan-form-card">
-        <h2 style="font-size: 15px; margin: 0 0 10px 0;" id="judulFormPesan">Kirim / Balas Pesan</h2>
+        <div class="form-group">
+          <label for="isi_pesan">Isi Pesan</label>
+          <textarea
+            id="isi_pesan"
+            rows="3"
+            required
+            placeholder="Tulis pesan atau balasan..."
+          ></textarea>
+        </div>
 
-        <form id="formPesan" onsubmit="kirimPesan(event)">
-          <div class="form-group" id="grupTujuanAdmin" style="display: none;">
-            <label for="tujuan_admin">Tujuan Pesan (id_member_tujuan)</label>
-            <select id="tujuan_admin">
-              <option value="">-- Pilih Member atau ALL --</option>
-              <option value="ALL">ALL (Semua Member)</option>
-            </select>
-          </div>
-
-          <div class="form-group" id="grupTujuanMember" style="display: none;">
-            <label for="tujuan_member">Balas Kepada (id_member_tujuan)</label>
-            <select id="tujuan_member"></select>
-          </div>
-
-          <div class="form-group">
-            <label for="isi_pesan">Isi Pesan</label>
-            <textarea
-              id="isi_pesan"
-              rows="3"
-              required
-              placeholder="Tulis pesan atau balasan..."
-            ></textarea>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="btnKirimPesan" class="btn-submit">Kirim Pesan</button>
-          </div>
-        </form>
-      </div>
+        <div class="form-actions">
+          <button type="submit" id="btnKirimPesan" class="btn-submit">Kirim Pesan</button>
+        </div>
+      </form>
     </div>
   </div>
 
