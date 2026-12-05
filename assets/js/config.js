@@ -10,7 +10,7 @@ const MH_CONFIG = {
     "tambah_iuran_bulanan.html",
     "tambah_iuran_tahunan.html",
     "iuran_bulanan_audit.html",
-	  "iuran_tahunan_audit.html",
+	"iuran_tahunan_audit.html",
     "tambah_penggunaan_dana.html"
   ],
   SHEETS: {
