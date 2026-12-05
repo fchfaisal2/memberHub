@@ -99,20 +99,16 @@
       margin-bottom: 14px;
     }
     .btn-back {
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #0f172a;
-      background: #ffffff;
+      background: #64748b;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      font-weight: bold;
+      font-size: 13px;
     }
-    .btn-back:hover {
-      border-color: #2563eb;
-      color: #1d4ed8;
-    }
+    
     .card {
       background: #ffffff;
       border-radius: 14px;
@@ -290,7 +286,7 @@
 
     <div class="top-actions">
       <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
-        &larr; Menu Utama
+        &larr; Kembali ke Menu Utama
       </button>
       <button type="button" class="btn-back" onclick="muatPesan()">
         Refresh Pesan
@@ -354,6 +350,25 @@
     };
     let semuaPesan = [];
     let petaNamaMember = new Map();
+	
+	let sedangMemuatPesan = false;
+    let sidikJariPesanTerakhir = "";
+    let timerAutoRefresh = null;
+    const INTERVAL_REFRESH_MS = 25000; // 25 detik
+
+    function buatSidikJariPesan(list) {
+      if (!Array.isArray(list)) return "";
+      return list
+        .map(p => [
+          p.id_pesan ?? "",
+          p.tgl ?? "",
+          p.updated ?? "",
+          p.id_member_asal ?? "",
+          p.id_member_tujuan ?? "",
+          p.pesan ?? ""
+        ].join("|"))
+        .join("||");
+    }
 
     function ambilProfilAktif() {
       const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {};
@@ -497,9 +512,33 @@
       }
     }
 
-    function pilihTujuanBalasan(tujuan) {
-      if (!profilSesi.isMember) return;
-      perbaruiOpsiBalasanMember(semuaPesan, tujuan);
+    	
+	function pilihTujuanBalasan(tujuan) {
+      const target = String(tujuan || "").trim();
+      if (!target) return;
+
+      if (profilSesi.isMember) {
+        if (typeof perbaruiOpsiBalasanMember === "function") {
+          perbaruiOpsiBalasanMember(semuaPesan, target);
+        }
+        const selectMember = document.getElementById("tujuan_member");
+        if (selectMember) {
+          selectMember.value = target;
+        }
+      } else {
+        const selectAdmin = document.getElementById("tujuan_admin");
+        if (selectAdmin) {
+          const sudahAda = Array.from(selectAdmin.options).some(opt => opt.value === target);
+          if (!sudahAda) {
+            const opt = document.createElement("option");
+            opt.value = target;
+            opt.textContent = formatIdentitasMember(target);
+            selectAdmin.appendChild(opt);
+          }
+          selectAdmin.value = target;
+        }
+      }
+
       const textarea = document.getElementById("isi_pesan");
       if (textarea) {
         textarea.focus();
@@ -515,6 +554,7 @@
         .replace(/"/g, "&quot;");
     }
 
+    
     function renderDaftarPesan(daftar) {
       const container = document.getElementById("daftarPesan");
       if (!container) return;
@@ -525,18 +565,27 @@
       }
 
       container.innerHTML = "";
+
       daftar.forEach(item => {
         const asal = String(item.id_member_asal || "").trim();
         const tujuan = String(item.id_member_tujuan || "").trim();
         const tgl = String(item.tgl || item.updated || "").trim();
         const teks = String(item.pesan || "").trim();
 
+        const asalNorm = normalisasiIdRelasi(asal);
+        const tujuanNorm = normalisasiIdRelasi(tujuan);
+        const idAktifNorm = normalisasiIdRelasi(profilSesi?.idMember);
+        const userAktifNorm = String(profilSesi?.user || "").trim().toLowerCase();
+
         const labelAsal = formatIdentitasMember(asal);
         const labelTujuan = formatIdentitasMember(tujuan);
 
-        const adalahPesanKeluar = profilSesi.isMember
-          ? normalisasiIdRelasi(asal) === normalisasiIdRelasi(profilSesi.idMember)
-          : false;
+        const adalahPesanKeluar = profilSesi?.isMember
+          ? (asalNorm !== "" && asalNorm === idAktifNorm)
+          : (
+              (asalNorm !== "" && idAktifNorm !== "" && asalNorm === idAktifNorm) ||
+              (asal.toLowerCase() === "admin" && userAktifNorm === "admin")
+            );
 
         const div = document.createElement("div");
         div.className = "chat-item" + (adalahPesanKeluar ? " keluar" : "");
@@ -555,18 +604,26 @@
         div.appendChild(meta);
         div.appendChild(body);
 
-        if (
-          profilSesi.isMember &&
-          normalisasiIdRelasi(tujuan) === normalisasiIdRelasi(profilSesi.idMember) &&
-          asal &&
-          normalisasiIdRelasi(asal) !== normalisasiIdRelasi(profilSesi.idMember)
-        ) {
-          const btnBalas = document.createElement("button");
-          btnBalas.type = "button";
-          btnBalas.className = "btn-balas";
-          btnBalas.textContent = `Balas ke ${labelAsal}`;
-          btnBalas.onclick = () => pilihTujuanBalasan(asal);
-          div.appendChild(btnBalas);
+        const bolehAdaTombolReply = profilSesi?.isMember
+          ? (
+              tujuanNorm !== "" &&
+              tujuanNorm === idAktifNorm &&
+              asalNorm !== "" &&
+              asalNorm !== idAktifNorm
+            )
+          : (
+              asal !== "" &&
+              asal.toLowerCase() !== userAktifNorm &&
+              asalNorm !== idAktifNorm
+            );
+
+        if (bolehAdaTombolReply) {
+          const btnReply = document.createElement("button");
+          btnReply.type = "button";
+          btnReply.className = "btn-balas";
+          btnReply.textContent = `Reply ke ${labelAsal}`;
+          btnReply.onclick = () => pilihTujuanBalasan(asal);
+          div.appendChild(btnReply);
         }
 
         container.appendChild(div);
@@ -574,11 +631,18 @@
 
       container.scrollTop = container.scrollHeight;
     }
-
-    async function muatPesan() {
+	
+	async function muatPesan(options = {}) {
+      const silent = Boolean(options && options.silent);
       const container = document.getElementById("daftarPesan");
       if (!container) return;
-      container.innerHTML = '<div class="chat-item">Memuat pesan...</div>';
+
+      if (sedangMemuatPesan) return;
+      sedangMemuatPesan = true;
+
+      if (!silent) {
+        container.innerHTML = '<div class="chat-item">Memuat pesan...</div>';
+      }
 
       try {
         const res = await kirimDataMemberHub({
@@ -600,17 +664,32 @@
             });
           }
 
+          const sidikBaru = buatSidikJariPesan(list);
+          const adaPerubahan = sidikBaru !== sidikJariPesanTerakhir;
+
           semuaPesan = list;
-          renderDaftarPesan(semuaPesan);
-          perbaruiOpsiBalasanMember(semuaPesan);
-        } else {
+          sidikJariPesanTerakhir = sidikBaru;
+
+          if (adaPerubahan || !silent) {
+            renderDaftarPesan(semuaPesan);
+            if (typeof perbaruiOpsiBalasanMember === "function") {
+              perbaruiOpsiBalasanMember(semuaPesan);
+            }
+          }
+        } else if (!silent) {
           container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(res?.message || "Respon tidak valid")}</div>`;
         }
       } catch (err) {
-        container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(err.message || String(err))}</div>`;
+        if (!silent) {
+          container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(err.message || String(err))}</div>`;
+        } else {
+          console.warn("Auto-refresh pesan tertunda:", err);
+        }
+      } finally {
+        sedangMemuatPesan = false;
       }
     }
-
+	
     async function kirimPesan(e) {
       e.preventDefault();
 
@@ -658,13 +737,42 @@
         btn.textContent = "Kirim Pesan";
       }
     }
+	
+	function mulaiAutoRefreshPesan() {
+      hentikanAutoRefreshPesan();
+      timerAutoRefresh = setInterval(() => {
+        if (!document.hidden) {
+          muatPesan({ silent: true });
+        }
+      }, INTERVAL_REFRESH_MS);
+    }
+
+    function hentikanAutoRefreshPesan() {
+      if (timerAutoRefresh !== null) {
+        clearInterval(timerAutoRefresh);
+        timerAutoRefresh = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && sesiAktif) {
+        muatPesan({ silent: true });
+        mulaiAutoRefreshPesan();
+      } else {
+        hentikanAutoRefreshPesan();
+      }
+    });
+
+    window.addEventListener("beforeunload", hentikanAutoRefreshPesan);
+	
 
     const sesiAktif = typeof cekSesiAtauRedirect === "function" ? cekSesiAtauRedirect() : true;
     if (sesiAktif) {
       profilSesi = ambilProfilAktif();
       aturUiBerdasarkanRole();
       muatRelasiNamaMember();
-      muatPesan();
+      muatPesan({ silent: false });
+      mulaiAutoRefreshPesan();
     }
   </script>
 </body>
