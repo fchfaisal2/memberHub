@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan - MemberHUB</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+  :root {
+    --chat-bg: #f1f5f9;
+    --chat-card: #ffffff;
+    --chat-border: #e2e8f0;
+    --chat-text: #0f172a;
+    --chat-muted: #64748b;
+    --chat-accent: #0f766e;
+    --chat-accent-soft: #ccfbf1;
+    --chat-out-bg: #e0f2fe;
+    --chat-out-border: #bae6fd;
+  }
+
+  .chat-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: clamp(1.15rem, 4vw, 1.5rem);
+    margin: 0;
+  }
+
+  .badge-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--chat-accent-soft);
+    color: var(--chat-accent);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: var(--chat-bg);
+    border: 1px solid var(--chat-border);
+    border-radius: 14px;
+    min-height: 220px;
+    height: clamp(260px, 52vh, 460px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chat-item {
+    max-width: 86%;
+    align-self: flex-start;
+    background: var(--chat-card);
+    border: 1px solid var(--chat-border);
+    border-radius: 14px 14px 14px 4px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .chat-item.keluar {
+    align-self: flex-end;
+    background: var(--chat-out-bg);
+    border-color: var(--chat-out-border);
+    border-radius: 14px 14px 4px 14px;
+  }
+
+  .chat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 11.5px;
+    color: var(--chat-muted);
+    margin-bottom: 6px;
+  }
+
+  .chat-body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--chat-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .btn-balas {
+    margin-top: 8px;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--chat-accent);
+    background: #ffffff;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .btn-balas:active {
+    background: var(--chat-accent-soft);
+  }
+
+  .chat-form-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--chat-border);
+    border-radius: 14px;
+  }
+
+  .chat-form-box select,
+  .chat-form-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 15px; /* Cegah auto-zoom saat fokus di browser HP */
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+  }
+
+  .chat-form-box select {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .chat-form-box textarea {
+    padding: 10px 12px;
+    min-height: 76px;
+    resize: vertical;
+  }
+
+  .form-actions .btn-submit {
+    width: 100%;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .top-actions .btn-back {
+      flex: 1;
+      text-align: center;
+      min-height: 42px;
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+
+    .chat-item {
+      max-width: 92%;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div id="sessionBar" class="session-bar">
+      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
+      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
+        &larr; Kembali ke Menu Utama
+      </button>
+      <button type="button" class="btn-back" onclick="muatPesan()">
+        Refresh Pesan
+      </button>
+    </div>
+
+    <div class="card">
+      <h1 class="card-title" id="judulHalamanPesan">Pesan</h1>
+      <p id="infoHakAkses" class="badge-info">Memuat status akses...</p>
+
+      <div id="daftarPesan" class="chat-list">
+        <div class="chat-item">Memuat pesan...</div>
+      </div>
+
+      <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;" />
+
+      <h2 style="font-size: 16px; margin-bottom: 10px;" id="judulFormPesan">Kirim / Balas Pesan</h2>
+
+      <form id="formPesan" onsubmit="kirimPesan(event)">
+        <!-- Tampilan untuk ADMIN: pilih bebas id_member_tujuan -->
+        <div class="form-group" id="grupTujuanAdmin" style="display: none;">
+          <label for="tujuan_admin">Tujuan Pesan (id_member_tujuan)</label>
+          <select id="tujuan_admin">
+            <option value="">-- Pilih Member atau ALL --</option>
+          </select>
+        </div>
+
+        <!-- Tampilan untuk MEMBER: tujuan terkunci sesuai pesan masuk / ADMIN -->
+        <div class="form-group" id="grupTujuanMember" style="display: none;">
+          <label for="tujuan_member">Balas Kepada (id_member_tujuan)</label>
+          <select id="tujuan_member"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="isi_pesan">Isi Pesan</label>
+          <textarea
+            id="isi_pesan"
+            rows="3"
+            required
+            placeholder="Tulis pesan atau balasan..."
+            style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btnKirimPesan" class="btn-submit">Kirim Pesan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+    let profilSesi = {
+      user: "",
+      role: "",
+      isMember: false,
+      idMember: ""
+    };
+    let semuaPesan = [];
+	//let petaNamaMember = new Map();
+	let petaNamaMember = new Map();
+	
+	function normalisasiIdRelasi(nilai) {
+      const str = String(nilai ?? "").trim();
+      if (!str) return "";
+      // Jika bernilai angka desimal seperti "20.0", normalkan ke "20"
+      if (/^\d+\.0+$/.test(str)) {
+        return str.replace(/\.0+$/, "");
+      }
+      return str;
+    }
+
+    function bangunPetaNamaMember(sumberData) {
+      const mapBaru = new Map();
+      const daftar = Array.isArray(sumberData) ? sumberData : [];
+
+      daftar.forEach(row => {
+        if (!row || typeof row !== "object") return;
+        const idRaw = normalisasiIdRelasi(
+          row.id_member ?? row.ID_MEMBER ?? row.id ?? row.member_id ?? row.idMember
+        );
+        const nama = String(
+          row.nama_member ?? row.NAMA_MEMBER ?? row.nama ?? row.nama_anggota ?? ""
+        ).trim();
+
+        if (idRaw && nama) {
+          mapBaru.set(idRaw, nama);
+          mapBaru.set(idRaw.toLowerCase(), nama);
+        }
+      });
+
+      return mapBaru;
+    }
+
+    function formatIdentitasMember(nilai) {
+      const raw = String(nilai ?? "").trim();
+      if (!raw) return "-";
+
+      const upper = raw.toUpperCase();
+      if (upper === "ALL") return "ALL (Semua Member)";
+      if (upper === "ADMIN") return "ADMIN";
+
+      const keyNorm = normalisasiIdRelasi(raw);
+      const nama = petaNamaMember.get(keyNorm) || petaNamaMember.get(keyNorm.toLowerCase());
+
+      if (nama) {
+        return `${keyNorm} - ${nama}`;
+      }
+      return raw;
+    }
+
+    async function muatRelasiNamaMember() {
+      try {
+        if (typeof muatDataMemberHub !== "function") return;
+        const res = await muatDataMemberHub("get_members");
+        const listMember = Array.isArray(res?.members)
+          ? res.members
+          : (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
+
+        petaNamaMember = bangunPetaNamaMember(listMember);
+
+        // Isi dropdown tujuan khusus ADMIN jika elemen tersedia
+        if (!profilSesi.isMember) {
+          const selectAdmin = document.getElementById("tujuan_admin");
+          if (selectAdmin) {
+            const nilaiLama = selectAdmin.value;
+            selectAdmin.innerHTML =
+              '<option value="">-- Pilih Member atau ALL --</option>' +
+              '<option value="ALL">ALL (Semua Member)</option>';
+
+            const seenIds = new Set();
+            listMember.forEach(m => {
+              const id = normalisasiIdRelasi(m?.id_member ?? m?.id);
+              const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
+              if (!id || seenIds.has(id)) return;
+              seenIds.add(id);
+
+              const opt = document.createElement("option");
+              opt.value = id;
+              opt.textContent = nama ? `${id} - ${nama}` : id;
+              selectAdmin.appendChild(opt);
+            });
+
+            if (nilaiLama) {
+              selectAdmin.value = nilaiLama;
+            }
+          }
+        }
+
+        // Render ulang pesan agar nama_member langsung muncul meski get_members selesai setelah get_pesan
+        if (Array.isArray(semuaPesan) && semuaPesan.length > 0) {
+          renderDaftarPesan(semuaPesan);
+          if (typeof perbaruiOpsiBalasanMember === "function") {
+            perbaruiOpsiBalasanMember(semuaPesan);
+          }
+        }
+      } catch (err) {
+        console.warn("Gagal memuat relasi nama_member dari tab Member:", err);
+      }
+    }
+	
+
+    function normalisasiIdMember(val) {
+      return String(val ?? "").trim();
+    }
+
+    function formatLabelPihakPesan(nilai) {
+      const raw = String(nilai ?? "").trim();
+      if (!raw) return "-";
+
+      const upper = raw.toUpperCase();
+      if (upper === "ALL") return "ALL (Semua Member)";
+      if (upper === "ADMIN") return "ADMIN";
+
+      const key = normalisasiIdMember(raw);
+      const nama = petaNamaMember.get(key);
+      if (nama) {
+        return `${raw} - ${nama}`;
+      }
+      return raw;
+    }
+	
+	async function muatPetaNamaMember() {
+      try {
+        const res = await muatDataMemberHub("get_members");
+        const members = Array.isArray(res?.members)
+          ? res.members
+          : (Array.isArray(res?.data) ? res.data : []);
+
+        const mapBaru = new Map();
+        members.forEach(m => {
+          const id = normalisasiIdMember(m?.id_member ?? m?.id);
+          const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
+          if (id && nama) {
+            mapBaru.set(id, nama);
+          }
+        });
+
+        petaNamaMember = mapBaru;
+
+        // Isi dropdown tujuan khusus ADMIN jika elemen tersedia
+        if (!profilSesi.isMember) {
+          const select = document.getElementById("tujuan_admin");
+          if (select) {
+            select.innerHTML = '<option value="">-- Pilih Member atau ALL --</option><option value="ALL">ALL (Semua Member)</option>';
+            mapBaru.forEach((nama, id) => {
+              const opt = document.createElement("option");
+              opt.value = id;
+              opt.textContent = `${id} - ${nama}`;
+              select.appendChild(opt);
+            });
+          }
+        }
+
+        // Render ulang daftar pesan jika pesan sudah dimuat agar nama member langsung muncul
+        if (Array.isArray(semuaPesan) && semuaPesan.length > 0) {
+          renderDaftarPesan(semuaPesan);
+        }
+      } catch (err) {
+        console.warn("Gagal memuat relasi nama_member dari tab Member:", err);
+      }
+    }
+	
+
+    function ambilProfilAktif() {
+      const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {};
+      const user = String(sesi?.user || sesi?.username || localStorage.getItem("memberhub_user") || "").trim();
+      const roleRaw = String(sesi?.tipe || sesi?.role || localStorage.getItem("memberhub_user_tipe") || "").trim().toLowerCase();
+      let idMember = String(sesi?.id_member ?? sesi?.idMember ?? localStorage.getItem("memberhub_id_member") ?? "").trim();
+
+      if (idMember === "0") {
+        idMember = "";
+      }
+
+      const isMember = roleRaw === "member" || roleRaw === "anggota";
+      return { user, role: roleRaw, isMember, idMember };
+    }
+
+    function aturUiBerdasarkanRole() {
+      const infoEl = document.getElementById("infoHakAkses");
+      const grupAdmin = document.getElementById("grupTujuanAdmin");
+      const grupMember = document.getElementById("grupTujuanMember");
+      const judulForm = document.getElementById("judulFormPesan");
+
+      if (profilSesi.isMember) {
+        infoEl.textContent = `Mode Member (ID: ${profilSesi.idMember || "-"}) — Hanya menampilkan pesan untuk Anda (id_member_tujuan) dan balasan Anda.`;
+        judulForm.textContent = "Balas Pesan";
+        grupAdmin.style.display = "none";
+        grupMember.style.display = "block";
+      } else {
+        infoEl.textContent = "Mode Admin — Menampilkan seluruh pesan dan dapat mengirim ke member tertentu atau ALL.";
+        judulForm.textContent = "Kirim Pesan Baru";
+        grupAdmin.style.display = "block";
+        grupMember.style.display = "none";
+      }
+    }
+
+    async function muatDaftarTujuanAdmin() {
+      if (profilSesi.isMember) return;
+      const select = document.getElementById("tujuan_admin");
+      select.innerHTML = '<option value="">-- Memuat daftar member --</option><option value="ALL">ALL (Semua Member)</option>';
+
+      try {
+        const res = await muatDataMemberHub("get_members");
+        const members = Array.isArray(res?.members)
+          ? res.members
+          : (Array.isArray(res?.data) ? res.data : []);
+
+        select.innerHTML = '<option value="">-- Pilih Member atau ALL --</option><option value="ALL">ALL (Semua Member)</option>';
+        members.forEach(m => {
+          const id = String(m?.id_member ?? m?.id ?? "").trim();
+          const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
+          if (!id) return;
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = nama ? `${id} - ${nama}` : id;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.warn("Gagal memuat daftar member untuk admin:", err);
+      }
+    }
+
+    function perbaruiOpsiBalasanMember(pesanList, tujuanTerpilih = "") {
+      if (!profilSesi.isMember) return;
+      const select = document.getElementById("tujuan_member");
+      const opsiMap = new Map();
+
+      // Default selalu bisa membalas ke ADMIN
+      opsiMap.set("ADMIN", "ADMIN");
+
+      // Kumpulkan pengirim sah dari pesan yang ditujukan ke id_member milik member ini
+      pesanList.forEach(item => {
+        const tujuan = String(item.id_member_tujuan || "").trim();
+        const asal = String(item.id_member_asal || "").trim();
+        if (tujuan === profilSesi.idMember && asal && asal !== profilSesi.idMember) {
+          opsiMap.set(asal, asal);
+        }
+      });
+
+      select.innerHTML = "";
+      opsiMap.forEach((label, val) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = label;
+        select.appendChild(opt);
+      });
+
+      if (tujuanTerpilih && opsiMap.has(tujuanTerpilih)) {
+        select.value = tujuanTerpilih;
+      } else if (select.options.length > 0) {
+        select.selectedIndex = 0;
+      }
+    }
+
+    function pilihTujuanBalasan(tujuan) {
+      if (!profilSesi.isMember) return;
+      perbaruiOpsiBalasanMember(semuaPesan, tujuan);
+      const textarea = document.getElementById("isi_pesan");
+      textarea.focus();
+    }
+
+    function renderDaftarPesan(daftar) {
+      const container = document.getElementById("daftarPesan");
+      if (!container) return;
+
+      if (!Array.isArray(daftar) || daftar.length === 0) {
+        container.innerHTML = '<div class="chat-item">Belum ada pesan yang ditampilkan.</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+
+      daftar.forEach(item => {
+        const asalRaw = String(item?.id_member_asal ?? "").trim();
+        const tujuanRaw = String(item?.id_member_tujuan ?? "").trim();
+        const tgl = String(item?.tgl ?? item?.updated ?? "").trim();
+        const teks = String(item?.pesan ?? "").trim();
+
+        const asalNorm = normalisasiIdRelasi(asalRaw);
+        const tujuanNorm = normalisasiIdRelasi(tujuanRaw);
+        const idMemberAktifNorm = normalisasiIdRelasi(profilSesi?.idMember);
+
+        const labelAsal = formatIdentitasMember(asalRaw);
+        const labelTujuan = formatIdentitasMember(tujuanRaw);
+
+        const adalahPesanKeluar = profilSesi?.isMember
+          ? (asalNorm !== "" && asalNorm === idMemberAktifNorm)
+          : false;
+
+        const div = document.createElement("div");
+        div.className = "chat-item" + (adalahPesanKeluar ? " keluar" : "");
+
+        const meta = document.createElement("div");
+        meta.className = "chat-meta";
+        meta.innerHTML = `
+          <span><strong>Dari:</strong> ${escapeHtml(labelAsal)} &rarr; <strong>Kepada:</strong> ${escapeHtml(labelTujuan)}</span>
+          <span>${escapeHtml(tgl)}</span>
+        `;
+
+        const body = document.createElement("div");
+        body.className = "chat-body";
+        body.textContent = teks;
+
+        div.appendChild(meta);
+        div.appendChild(body);
+
+        // Tombol balas cepat untuk pesan masuk ke member ini
+        if (
+          profilSesi?.isMember &&
+          tujuanNorm !== "" &&
+          tujuanNorm === idMemberAktifNorm &&
+          asalNorm !== "" &&
+          asalNorm !== idMemberAktifNorm
+        ) {
+          const btnBalas = document.createElement("button");
+          btnBalas.type = "button";
+          btnBalas.className = "btn-balas";
+          btnBalas.textContent = `Balas ke ${labelAsal}`;
+          btnBalas.onclick = () => pilihTujuanBalasan(asalRaw);
+          div.appendChild(btnBalas);
+        }
+
+        container.appendChild(div);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+	
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    
+	async function muatPesan() {
+      const container = document.getElementById("daftarPesan");
+      if (!container) return;
+
+      container.innerHTML = '<div class="chat-item">Memuat pesan...</div>';
+
+      const payloadRequest = {
+        action: "get_pesan",
+        user_login: profilSesi.user,
+        username: profilSesi.user,
+        role: profilSesi.role,
+        tipe: profilSesi.role,
+        id_member: profilSesi.idMember
+      };
+
+      try {
+        let res = null;
+
+        if (typeof kirimDataMemberHub === "function") {
+          res = await kirimDataMemberHub(payloadRequest);
+        } else if (typeof muatDataMemberHub === "function") {
+          res = await muatDataMemberHub("get_pesan", payloadRequest);
+        } else {
+          throw new Error("Fungsi komunikasi API (kirimDataMemberHub / muatDataMemberHub) tidak ditemukan.");
+        }
+
+        // Tangani respons yang langsung berupa array
+        if (Array.isArray(res)) {
+          res = { status: "success", data: res };
+        }
+
+        if (res && (res.status === "success" || res.ok === true || Array.isArray(res.pesan) || Array.isArray(res.data))) {
+          let list = Array.isArray(res.pesan)
+            ? res.pesan
+            : (Array.isArray(res.data)
+              ? res.data
+              : (Array.isArray(res.items) ? res.items : []));
+
+          // Filter khusus role member: hanya id_member_tujuan milik dirinya atau pesan keluar darinya
+          if (profilSesi.isMember && profilSesi.idMember) {
+            const idAktif = normalisasiIdRelasi(profilSesi.idMember);
+            list = list.filter(p => {
+              const tujuan = normalisasiIdRelasi(p.id_member_tujuan);
+              const asal = normalisasiIdRelasi(p.id_member_asal);
+              return tujuan === idAktif || asal === idAktif;
+            });
+          }
+
+          semuaPesan = list;
+          renderDaftarPesan(semuaPesan);
+
+          if (typeof perbaruiOpsiBalasanMember === "function") {
+            perbaruiOpsiBalasanMember(semuaPesan);
+          }
+        } else {
+          const pesanError = (res && (res.message || res.error)) || "Respon kosong atau action get_pesan belum dikenali server.";
+          console.warn("Respon get_pesan:", res);
+          container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(pesanError)}</div>`;
+        }
+      } catch (err) {
+        console.error("Error saat muatPesan():", err);
+        container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+      }
+    }
+	
+    async function kirimPesan(e) {
+      e.preventDefault();
+
+      const textarea = document.getElementById("isi_pesan");
+      const isiPesan = String(textarea.value || "").trim();
+      if (!isiPesan) {
+        alert("Isi pesan tidak boleh kosong.");
+        return;
+      }
+
+      const tujuan = profilSesi.isMember
+        ? String(document.getElementById("tujuan_member").value || "ADMIN").trim()
+        : String(document.getElementById("tujuan_admin").value || "").trim();
+
+      if (!tujuan) {
+        alert("Silakan pilih tujuan pesan terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnKirimPesan");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
+      const payload = {
+        action: "kirim_pesan",
+        id_member_tujuan: tujuan,
+        pesan: isiPesan,
+        id_member_asal: profilSesi.isMember ? profilSesi.idMember : (profilSesi.idMember || profilSesi.user || "ADMIN"),
+        user_login: profilSesi.user,
+        role: profilSesi.role
+      };
+
+      try {
+        const res = await kirimDataMemberHub(payload);
+        if (res?.status === "success") {
+          textarea.value = "";
+          await muatPesan();
+        } else {
+          alert("Gagal mengirim pesan: " + (res?.message || "Terjadi kesalahan."));
+        }
+      } catch (err) {
+        alert("Gagal mengirim pesan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Pesan";
+      }
+    }
+
+    const sesiAktif = typeof cekSesiAtauRedirect === "function" ? cekSesiAtauRedirect() : true;
+    if (sesiAktif) {
+      profilSesi = ambilProfilAktif();
+      aturUiBerdasarkanRole();
+      //muatDaftarTujuanAdmin();
+	  //muatPetaNamaMember();
+	  muatRelasiNamaMember();
+      muatPesan();
+    }
+  </script>
+</body>
+</html>
