@@ -6,234 +6,223 @@
   <title>Pesan - MemberHUB</title>
   <link rel="stylesheet" href="assets/css/style.css" />
   <style>
-  :root {
-    --chat-bg: #f1f5f9;
-    --chat-card: #ffffff;
-    --chat-border: #e2e8f0;
-    --chat-text: #0f172a;
-    --chat-muted: #64748b;
-    --chat-accent: #0f766e;
-    --chat-accent-soft: #ccfbf1;
-    --chat-out-bg: #e0f2fe;
-    --chat-out-border: #bae6fd;
-  }
-
-  .chat-header-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .card-title {
-    font-size: clamp(1.15rem, 4vw, 1.5rem);
-    margin: 0;
-  }
-
-  .badge-info {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--chat-accent-soft);
-    color: var(--chat-accent);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.3;
-    margin-bottom: 12px;
-  }
-
-  .chat-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-    background: var(--chat-bg);
-    border: 1px solid var(--chat-border);
-    border-radius: 14px;
-    min-height: 220px;
-    height: clamp(260px, 52vh, 460px);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .chat-item {
-    max-width: 86%;
-    align-self: flex-start;
-    background: var(--chat-card);
-    border: 1px solid var(--chat-border);
-    border-radius: 14px 14px 14px 4px;
-    padding: 10px 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  }
-
-  .chat-item.keluar {
-    align-self: flex-end;
-    background: var(--chat-out-bg);
-    border-color: var(--chat-out-border);
-    border-radius: 14px 14px 4px 14px;
-  }
-
-  .chat-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px 12px;
-    font-size: 11.5px;
-    color: var(--chat-muted);
-    margin-bottom: 6px;
-  }
-
-  .chat-body {
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--chat-text);
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .btn-balas {
-    margin-top: 8px;
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--chat-accent);
-    background: #ffffff;
-    border: 1px solid #99f6e4;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-
-  .btn-balas:active {
-    background: var(--chat-accent-soft);
-  }
-
-  .chat-form-box {
-    margin-top: 14px;
-    padding: 12px;
-    background: #f8fafc;
-    border: 1px solid var(--chat-border);
-    border-radius: 14px;
-  }
-
-  .chat-form-box select,
-  .chat-form-box textarea {
-    width: 100%;
-    box-sizing: border-box;
-    font-size: 15px; /* Cegah auto-zoom saat fokus di browser HP */
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-  }
-
-  .chat-form-box select {
-    min-height: 44px;
-    padding: 8px 12px;
-  }
-
-  .chat-form-box textarea {
-    padding: 10px 12px;
-    min-height: 76px;
-    resize: vertical;
-  }
-
-  .form-actions .btn-submit {
-    width: 100%;
-    min-height: 44px;
-    font-size: 15px;
-    font-weight: 600;
-    border-radius: 10px;
-  }
-
-  @media (max-width: 600px) {
-    .container {
-      padding: 12px;
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
 
-    .top-actions {
-      display: flex;
-      gap: 8px;
+    /* Menyamakan lebar kontainer agar tidak terlalu melebar seperti menu.html */
+    .pesan-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
     }
 
-    .top-actions .btn-back {
-      flex: 1;
-      text-align: center;
-      min-height: 42px;
+    .pesan-header-card {
+      margin-bottom: 14px;
+    }
+
+    .pesan-header-card h1 {
+      margin: 0 0 4px 0;
+      font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+    }
+
+    .pesan-role-note {
+      margin: 0;
       font-size: 13px;
-      padding: 8px 10px;
+      opacity: 0.92;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      height: clamp(220px, 42vh, 360px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .chat-item {
-      max-width: 92%;
+      max-width: 85%;
+      align-self: flex-start;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
     }
-  }
-</style>
+
+    .chat-item.keluar {
+      align-self: flex-end;
+      background: #ecfeff;
+      border-color: #a5f3fc;
+    }
+
+    .chat-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-bottom: 5px;
+    }
+
+    .chat-body {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .btn-balas {
+      margin-top: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .pesan-form-card {
+      margin-top: 14px;
+    }
+
+    .pesan-form-card .form-group {
+      margin-bottom: 12px;
+    }
+
+    .pesan-form-card label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .pesan-form-card select,
+    .pesan-form-card textarea {
+      width: 100%;
+      font-size: 14.5px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .pesan-form-card select {
+      min-height: 40px;
+      padding: 8px 10px;
+    }
+
+    .pesan-form-card textarea {
+      padding: 9px 11px;
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    @media (max-width: 600px) {
+      .pesan-wrap {
+        padding: 0 4px;
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .top-actions .btn-back {
+        flex: 1;
+        text-align: center;
+        font-size: 12.5px;
+        padding: 8px;
+      }
+
+      .chat-box {
+        height: clamp(190px, 34vh, 280px);
+        padding: 10px;
+      }
+
+      .chat-item {
+        max-width: 92%;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
-    <div id="sessionBar" class="session-bar">
-      <div>Login sebagai: <strong id="label_user_aktif">-</strong> <span id="label_role_aktif"></span></div>
-      <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">Keluar Sesi</button>
-    </div>
-
-    <div class="top-actions">
-      <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
-        &larr; Kembali ke Menu Utama
-      </button>
-      <button type="button" class="btn-back" onclick="muatPesan()">
-        Refresh Pesan
-      </button>
-    </div>
-
-    <div class="card">
-      <h1 class="card-title" id="judulHalamanPesan">Pesan</h1>
-      <p id="infoHakAkses" class="badge-info">Memuat status akses...</p>
-
-      <div id="daftarPesan" class="chat-list">
-        <div class="chat-item">Memuat pesan...</div>
+    <div class="pesan-wrap">
+      <div id="sessionBar" class="session-bar">
+        <div class="session-info">
+          Login sebagai: <strong id="label_user_aktif">-</strong>
+          <span id="label_role_aktif"></span>
+        </div>
+        <button type="button" id="btnLogout" class="btn-logout" onclick="logoutMemberHub()">
+          Keluar Sesi
+        </button>
       </div>
 
-      <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;" />
+      <div class="header-card pesan-header-card">
+        <h1>Pesan &amp; Balasan</h1>
+        <p id="infoHakAkses" class="pesan-role-note">Memuat status akses...</p>
+      </div>
 
-      <h2 style="font-size: 16px; margin-bottom: 10px;" id="judulFormPesan">Kirim / Balas Pesan</h2>
+      <div class="top-actions">
+        <button type="button" class="btn-back" onclick="return bukaHalaman('menu.html')">
+          &larr; Kembali ke Menu Utama
+        </button>
+        <button type="button" class="btn-back" onclick="muatPesan()">
+          Refresh Pesan
+        </button>
+      </div>
 
-      <form id="formPesan" onsubmit="kirimPesan(event)">
-        <!-- Tampilan untuk ADMIN: pilih bebas id_member_tujuan -->
-        <div class="form-group" id="grupTujuanAdmin" style="display: none;">
-          <label for="tujuan_admin">Tujuan Pesan (id_member_tujuan)</label>
-          <select id="tujuan_admin">
-            <option value="">-- Pilih Member atau ALL --</option>
-          </select>
+      <div class="card">
+        <div id="daftarPesan" class="chat-box">
+          <div class="chat-item">Memuat pesan...</div>
         </div>
+      </div>
 
-        <!-- Tampilan untuk MEMBER: tujuan terkunci sesuai pesan masuk / ADMIN -->
-        <div class="form-group" id="grupTujuanMember" style="display: none;">
-          <label for="tujuan_member">Balas Kepada (id_member_tujuan)</label>
-          <select id="tujuan_member"></select>
-        </div>
+      <div class="card pesan-form-card">
+        <h2 style="font-size: 15px; margin: 0 0 10px 0;" id="judulFormPesan">Kirim / Balas Pesan</h2>
 
-        <div class="form-group">
-          <label for="isi_pesan">Isi Pesan</label>
-          <textarea
-            id="isi_pesan"
-            rows="3"
-            required
-            placeholder="Tulis pesan atau balasan..."
-            style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;"
-          ></textarea>
-        </div>
+        <form id="formPesan" onsubmit="kirimPesan(event)">
+          <div class="form-group" id="grupTujuanAdmin" style="display: none;">
+            <label for="tujuan_admin">Tujuan Pesan (id_member_tujuan)</label>
+            <select id="tujuan_admin">
+              <option value="">-- Pilih Member atau ALL --</option>
+              <option value="ALL">ALL (Semua Member)</option>
+            </select>
+          </div>
 
-        <div class="form-actions">
-          <button type="submit" id="btnKirimPesan" class="btn-submit">Kirim Pesan</button>
-        </div>
-      </form>
+          <div class="form-group" id="grupTujuanMember" style="display: none;">
+            <label for="tujuan_member">Balas Kepada (id_member_tujuan)</label>
+            <select id="tujuan_member"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="isi_pesan">Isi Pesan</label>
+            <textarea
+              id="isi_pesan"
+              rows="3"
+              required
+              placeholder="Tulis pesan atau balasan..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnKirimPesan" class="btn-submit">Kirim Pesan</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
+
+  <footer class="login-footer">
+    Copyright &copy;fchfaisal 2026
+  </footer>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/auth.js"></script>
@@ -247,170 +236,7 @@
       idMember: ""
     };
     let semuaPesan = [];
-	//let petaNamaMember = new Map();
-	let petaNamaMember = new Map();
-	
-	function normalisasiIdRelasi(nilai) {
-      const str = String(nilai ?? "").trim();
-      if (!str) return "";
-      // Jika bernilai angka desimal seperti "20.0", normalkan ke "20"
-      if (/^\d+\.0+$/.test(str)) {
-        return str.replace(/\.0+$/, "");
-      }
-      return str;
-    }
-
-    function bangunPetaNamaMember(sumberData) {
-      const mapBaru = new Map();
-      const daftar = Array.isArray(sumberData) ? sumberData : [];
-
-      daftar.forEach(row => {
-        if (!row || typeof row !== "object") return;
-        const idRaw = normalisasiIdRelasi(
-          row.id_member ?? row.ID_MEMBER ?? row.id ?? row.member_id ?? row.idMember
-        );
-        const nama = String(
-          row.nama_member ?? row.NAMA_MEMBER ?? row.nama ?? row.nama_anggota ?? ""
-        ).trim();
-
-        if (idRaw && nama) {
-          mapBaru.set(idRaw, nama);
-          mapBaru.set(idRaw.toLowerCase(), nama);
-        }
-      });
-
-      return mapBaru;
-    }
-
-    function formatIdentitasMember(nilai) {
-      const raw = String(nilai ?? "").trim();
-      if (!raw) return "-";
-
-      const upper = raw.toUpperCase();
-      if (upper === "ALL") return "ALL (Semua Member)";
-      if (upper === "ADMIN") return "ADMIN";
-
-      const keyNorm = normalisasiIdRelasi(raw);
-      const nama = petaNamaMember.get(keyNorm) || petaNamaMember.get(keyNorm.toLowerCase());
-
-      if (nama) {
-        return `${keyNorm} - ${nama}`;
-      }
-      return raw;
-    }
-
-    async function muatRelasiNamaMember() {
-      try {
-        if (typeof muatDataMemberHub !== "function") return;
-        const res = await muatDataMemberHub("get_members");
-        const listMember = Array.isArray(res?.members)
-          ? res.members
-          : (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
-
-        petaNamaMember = bangunPetaNamaMember(listMember);
-
-        // Isi dropdown tujuan khusus ADMIN jika elemen tersedia
-        if (!profilSesi.isMember) {
-          const selectAdmin = document.getElementById("tujuan_admin");
-          if (selectAdmin) {
-            const nilaiLama = selectAdmin.value;
-            selectAdmin.innerHTML =
-              '<option value="">-- Pilih Member atau ALL --</option>' +
-              '<option value="ALL">ALL (Semua Member)</option>';
-
-            const seenIds = new Set();
-            listMember.forEach(m => {
-              const id = normalisasiIdRelasi(m?.id_member ?? m?.id);
-              const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
-              if (!id || seenIds.has(id)) return;
-              seenIds.add(id);
-
-              const opt = document.createElement("option");
-              opt.value = id;
-              opt.textContent = nama ? `${id} - ${nama}` : id;
-              selectAdmin.appendChild(opt);
-            });
-
-            if (nilaiLama) {
-              selectAdmin.value = nilaiLama;
-            }
-          }
-        }
-
-        // Render ulang pesan agar nama_member langsung muncul meski get_members selesai setelah get_pesan
-        if (Array.isArray(semuaPesan) && semuaPesan.length > 0) {
-          renderDaftarPesan(semuaPesan);
-          if (typeof perbaruiOpsiBalasanMember === "function") {
-            perbaruiOpsiBalasanMember(semuaPesan);
-          }
-        }
-      } catch (err) {
-        console.warn("Gagal memuat relasi nama_member dari tab Member:", err);
-      }
-    }
-	
-
-    function normalisasiIdMember(val) {
-      return String(val ?? "").trim();
-    }
-
-    function formatLabelPihakPesan(nilai) {
-      const raw = String(nilai ?? "").trim();
-      if (!raw) return "-";
-
-      const upper = raw.toUpperCase();
-      if (upper === "ALL") return "ALL (Semua Member)";
-      if (upper === "ADMIN") return "ADMIN";
-
-      const key = normalisasiIdMember(raw);
-      const nama = petaNamaMember.get(key);
-      if (nama) {
-        return `${raw} - ${nama}`;
-      }
-      return raw;
-    }
-	
-	async function muatPetaNamaMember() {
-      try {
-        const res = await muatDataMemberHub("get_members");
-        const members = Array.isArray(res?.members)
-          ? res.members
-          : (Array.isArray(res?.data) ? res.data : []);
-
-        const mapBaru = new Map();
-        members.forEach(m => {
-          const id = normalisasiIdMember(m?.id_member ?? m?.id);
-          const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
-          if (id && nama) {
-            mapBaru.set(id, nama);
-          }
-        });
-
-        petaNamaMember = mapBaru;
-
-        // Isi dropdown tujuan khusus ADMIN jika elemen tersedia
-        if (!profilSesi.isMember) {
-          const select = document.getElementById("tujuan_admin");
-          if (select) {
-            select.innerHTML = '<option value="">-- Pilih Member atau ALL --</option><option value="ALL">ALL (Semua Member)</option>';
-            mapBaru.forEach((nama, id) => {
-              const opt = document.createElement("option");
-              opt.value = id;
-              opt.textContent = `${id} - ${nama}`;
-              select.appendChild(opt);
-            });
-          }
-        }
-
-        // Render ulang daftar pesan jika pesan sudah dimuat agar nama member langsung muncul
-        if (Array.isArray(semuaPesan) && semuaPesan.length > 0) {
-          renderDaftarPesan(semuaPesan);
-        }
-      } catch (err) {
-        console.warn("Gagal memuat relasi nama_member dari tab Member:", err);
-      }
-    }
-	
+    let petaNamaMember = new Map();
 
     function ambilProfilAktif() {
       const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {};
@@ -426,6 +252,28 @@
       return { user, role: roleRaw, isMember, idMember };
     }
 
+    function normalisasiIdRelasi(nilai) {
+      const str = String(nilai ?? "").trim();
+      if (!str) return "";
+      if (/^\d+\.0+$/.test(str)) {
+        return str.replace(/\.0+$/, "");
+      }
+      return str;
+    }
+
+    function formatIdentitasMember(nilai) {
+      const raw = String(nilai ?? "").trim();
+      if (!raw) return "-";
+
+      const upper = raw.toUpperCase();
+      if (upper === "ALL") return "ALL (Semua Member)";
+      if (upper === "ADMIN") return "ADMIN";
+
+      const key = normalisasiIdRelasi(raw);
+      const nama = petaNamaMember.get(key) || petaNamaMember.get(key.toLowerCase());
+      return nama ? `${key} - ${nama}` : raw;
+    }
+
     function aturUiBerdasarkanRole() {
       const infoEl = document.getElementById("infoHakAkses");
       const grupAdmin = document.getElementById("grupTujuanAdmin");
@@ -433,7 +281,7 @@
       const judulForm = document.getElementById("judulFormPesan");
 
       if (profilSesi.isMember) {
-        infoEl.textContent = `Mode Member (ID: ${profilSesi.idMember || "-"}) — Hanya menampilkan pesan untuk Anda (id_member_tujuan) dan balasan Anda.`;
+        infoEl.textContent = `Mode Member (ID: ${profilSesi.idMember || "-"}) — Hanya pesan untuk Anda (id_member_tujuan) dan balasan Anda.`;
         judulForm.textContent = "Balas Pesan";
         grupAdmin.style.display = "none";
         grupMember.style.display = "block";
@@ -445,46 +293,75 @@
       }
     }
 
-    async function muatDaftarTujuanAdmin() {
-      if (profilSesi.isMember) return;
-      const select = document.getElementById("tujuan_admin");
-      select.innerHTML = '<option value="">-- Memuat daftar member --</option><option value="ALL">ALL (Semua Member)</option>';
-
+    async function muatRelasiNamaMember() {
       try {
+        if (typeof muatDataMemberHub !== "function") return;
         const res = await muatDataMemberHub("get_members");
-        const members = Array.isArray(res?.members)
+        const listMember = Array.isArray(res?.members)
           ? res.members
           : (Array.isArray(res?.data) ? res.data : []);
 
-        select.innerHTML = '<option value="">-- Pilih Member atau ALL --</option><option value="ALL">ALL (Semua Member)</option>';
-        members.forEach(m => {
-          const id = String(m?.id_member ?? m?.id ?? "").trim();
+        const mapBaru = new Map();
+        listMember.forEach(m => {
+          const id = normalisasiIdRelasi(m?.id_member ?? m?.id);
           const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
-          if (!id) return;
-          const opt = document.createElement("option");
-          opt.value = id;
-          opt.textContent = nama ? `${id} - ${nama}` : id;
-          select.appendChild(opt);
+          if (id && nama) {
+            mapBaru.set(id, nama);
+            mapBaru.set(id.toLowerCase(), nama);
+          }
         });
+
+        petaNamaMember = mapBaru;
+
+        if (!profilSesi.isMember) {
+          const selectAdmin = document.getElementById("tujuan_admin");
+          if (selectAdmin) {
+            const nilaiLama = selectAdmin.value;
+            selectAdmin.innerHTML =
+              '<option value="">-- Pilih Member atau ALL --</option>' +
+              '<option value="ALL">ALL (Semua Member)</option>';
+
+            const seen = new Set();
+            listMember.forEach(m => {
+              const id = normalisasiIdRelasi(m?.id_member ?? m?.id);
+              const nama = String(m?.nama_member ?? m?.nama ?? "").trim();
+              if (!id || seen.has(id)) return;
+              seen.add(id);
+
+              const opt = document.createElement("option");
+              opt.value = id;
+              opt.textContent = nama ? `${id} - ${nama}` : id;
+              selectAdmin.appendChild(opt);
+            });
+
+            if (nilaiLama) {
+              selectAdmin.value = nilaiLama;
+            }
+          }
+        }
+
+        if (Array.isArray(semuaPesan) && semuaPesan.length > 0) {
+          renderDaftarPesan(semuaPesan);
+        }
       } catch (err) {
-        console.warn("Gagal memuat daftar member untuk admin:", err);
+        console.warn("Relasi nama_member gagal dimuat:", err);
       }
     }
 
     function perbaruiOpsiBalasanMember(pesanList, tujuanTerpilih = "") {
       if (!profilSesi.isMember) return;
       const select = document.getElementById("tujuan_member");
-      const opsiMap = new Map();
+      if (!select) return;
 
-      // Default selalu bisa membalas ke ADMIN
+      const opsiMap = new Map();
       opsiMap.set("ADMIN", "ADMIN");
 
-      // Kumpulkan pengirim sah dari pesan yang ditujukan ke id_member milik member ini
       pesanList.forEach(item => {
-        const tujuan = String(item.id_member_tujuan || "").trim();
+        const tujuan = normalisasiIdRelasi(item.id_member_tujuan);
         const asal = String(item.id_member_asal || "").trim();
-        if (tujuan === profilSesi.idMember && asal && asal !== profilSesi.idMember) {
-          opsiMap.set(asal, asal);
+        const asalNorm = normalisasiIdRelasi(asal);
+        if (tujuan === normalisasiIdRelasi(profilSesi.idMember) && asalNorm && asalNorm !== normalisasiIdRelasi(profilSesi.idMember)) {
+          opsiMap.set(asal, formatIdentitasMember(asal));
         }
       });
 
@@ -507,7 +384,18 @@
       if (!profilSesi.isMember) return;
       perbaruiOpsiBalasanMember(semuaPesan, tujuan);
       const textarea = document.getElementById("isi_pesan");
-      textarea.focus();
+      if (textarea) {
+        textarea.focus();
+        textarea.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function renderDaftarPesan(daftar) {
@@ -520,22 +408,17 @@
       }
 
       container.innerHTML = "";
-
       daftar.forEach(item => {
-        const asalRaw = String(item?.id_member_asal ?? "").trim();
-        const tujuanRaw = String(item?.id_member_tujuan ?? "").trim();
-        const tgl = String(item?.tgl ?? item?.updated ?? "").trim();
-        const teks = String(item?.pesan ?? "").trim();
+        const asal = String(item.id_member_asal || "").trim();
+        const tujuan = String(item.id_member_tujuan || "").trim();
+        const tgl = String(item.tgl || item.updated || "").trim();
+        const teks = String(item.pesan || "").trim();
 
-        const asalNorm = normalisasiIdRelasi(asalRaw);
-        const tujuanNorm = normalisasiIdRelasi(tujuanRaw);
-        const idMemberAktifNorm = normalisasiIdRelasi(profilSesi?.idMember);
+        const labelAsal = formatIdentitasMember(asal);
+        const labelTujuan = formatIdentitasMember(tujuan);
 
-        const labelAsal = formatIdentitasMember(asalRaw);
-        const labelTujuan = formatIdentitasMember(tujuanRaw);
-
-        const adalahPesanKeluar = profilSesi?.isMember
-          ? (asalNorm !== "" && asalNorm === idMemberAktifNorm)
+        const adalahPesanKeluar = profilSesi.isMember
+          ? normalisasiIdRelasi(asal) === normalisasiIdRelasi(profilSesi.idMember)
           : false;
 
         const div = document.createElement("div");
@@ -555,19 +438,17 @@
         div.appendChild(meta);
         div.appendChild(body);
 
-        // Tombol balas cepat untuk pesan masuk ke member ini
         if (
-          profilSesi?.isMember &&
-          tujuanNorm !== "" &&
-          tujuanNorm === idMemberAktifNorm &&
-          asalNorm !== "" &&
-          asalNorm !== idMemberAktifNorm
+          profilSesi.isMember &&
+          normalisasiIdRelasi(tujuan) === normalisasiIdRelasi(profilSesi.idMember) &&
+          asal &&
+          normalisasiIdRelasi(asal) !== normalisasiIdRelasi(profilSesi.idMember)
         ) {
           const btnBalas = document.createElement("button");
           btnBalas.type = "button";
           btnBalas.className = "btn-balas";
           btnBalas.textContent = `Balas ke ${labelAsal}`;
-          btnBalas.onclick = () => pilihTujuanBalasan(asalRaw);
+          btnBalas.onclick = () => pilihTujuanBalasan(asal);
           div.appendChild(btnBalas);
         }
 
@@ -576,55 +457,23 @@
 
       container.scrollTop = container.scrollHeight;
     }
-	
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
 
-    
-	async function muatPesan() {
+    async function muatPesan() {
       const container = document.getElementById("daftarPesan");
       if (!container) return;
-
       container.innerHTML = '<div class="chat-item">Memuat pesan...</div>';
 
-      const payloadRequest = {
-        action: "get_pesan",
-        user_login: profilSesi.user,
-        username: profilSesi.user,
-        role: profilSesi.role,
-        tipe: profilSesi.role,
-        id_member: profilSesi.idMember
-      };
-
       try {
-        let res = null;
+        const res = await kirimDataMemberHub({
+          action: "get_pesan",
+          user_login: profilSesi.user,
+          role: profilSesi.role,
+          id_member: profilSesi.idMember
+        });
 
-        if (typeof kirimDataMemberHub === "function") {
-          res = await kirimDataMemberHub(payloadRequest);
-        } else if (typeof muatDataMemberHub === "function") {
-          res = await muatDataMemberHub("get_pesan", payloadRequest);
-        } else {
-          throw new Error("Fungsi komunikasi API (kirimDataMemberHub / muatDataMemberHub) tidak ditemukan.");
-        }
+        if (res && res.status === "success") {
+          let list = Array.isArray(res.pesan) ? res.pesan : (Array.isArray(res.data) ? res.data : []);
 
-        // Tangani respons yang langsung berupa array
-        if (Array.isArray(res)) {
-          res = { status: "success", data: res };
-        }
-
-        if (res && (res.status === "success" || res.ok === true || Array.isArray(res.pesan) || Array.isArray(res.data))) {
-          let list = Array.isArray(res.pesan)
-            ? res.pesan
-            : (Array.isArray(res.data)
-              ? res.data
-              : (Array.isArray(res.items) ? res.items : []));
-
-          // Filter khusus role member: hanya id_member_tujuan milik dirinya atau pesan keluar darinya
           if (profilSesi.isMember && profilSesi.idMember) {
             const idAktif = normalisasiIdRelasi(profilSesi.idMember);
             list = list.filter(p => {
@@ -636,21 +485,15 @@
 
           semuaPesan = list;
           renderDaftarPesan(semuaPesan);
-
-          if (typeof perbaruiOpsiBalasanMember === "function") {
-            perbaruiOpsiBalasanMember(semuaPesan);
-          }
+          perbaruiOpsiBalasanMember(semuaPesan);
         } else {
-          const pesanError = (res && (res.message || res.error)) || "Respon kosong atau action get_pesan belum dikenali server.";
-          console.warn("Respon get_pesan:", res);
-          container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(pesanError)}</div>`;
+          container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(res?.message || "Respon tidak valid")}</div>`;
         }
       } catch (err) {
-        console.error("Error saat muatPesan():", err);
-        container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+        container.innerHTML = `<div class="chat-item">Gagal memuat pesan: ${escapeHtml(err.message || String(err))}</div>`;
       }
     }
-	
+
     async function kirimPesan(e) {
       e.preventDefault();
 
@@ -703,9 +546,7 @@
     if (sesiAktif) {
       profilSesi = ambilProfilAktif();
       aturUiBerdasarkanRole();
-      //muatDaftarTujuanAdmin();
-	  //muatPetaNamaMember();
-	  muatRelasiNamaMember();
+      muatRelasiNamaMember();
       muatPesan();
     }
   </script>
