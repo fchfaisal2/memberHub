@@ -687,25 +687,7 @@
       container.scrollTop = container.scrollHeight;
     }
 	
-	function tandaiPesanSudahDibaca(list) {
-      const keyStorage = `memberhub_last_seen_pesan_${profilSesi.role || "user"}_${
-        profilSesi.isMember
-          ? (normalisasiIdRelasi(profilSesi.idMember) || profilSesi.user || "member")
-          : (profilSesi.user || "admin")
-      }`.toLowerCase();
-
-      let maxWaktu = Date.now();
-      if (Array.isArray(list) && list.length > 0) {
-        list.forEach((item, idx) => {
-          const raw = String(item?.tgl || item?.updated || "").trim();
-          const parsed = Date.parse(raw);
-          const kandidat = !Number.isNaN(parsed) ? parsed : (Date.now() + idx);
-          if (kandidat > maxWaktu) maxWaktu = kandidat;
-        });
-      }
-
-      localStorage.setItem(keyStorage, String(maxWaktu));
-    }
+	
 	
 	async function muatPesan(options = {}) {
       const silent = Boolean(options && options.silent);
@@ -776,6 +758,7 @@
           const adaPerubahan = sidikBaru !== sidikJariPesanTerakhir;
 
           semuaPesan = list;
+		  tandaiPesanSudahDibaca(semuaPesan);
           sidikJariPesanTerakhir = sidikBaru;
 
           if (adaPerubahan || !silent) {
@@ -796,6 +779,26 @@
       } finally {
         sedangMemuatPesan = false;
       }
+    }
+	
+	function tandaiPesanSudahDibaca(list) {
+      const keyStorage = `memberhub_last_seen_pesan_${profilSesi.role || "user"}_${
+        profilSesi.isMember
+          ? (normalisasiIdRelasi(profilSesi.idMember) || profilSesi.user || "member")
+          : (profilSesi.user || "admin")
+      }`.toLowerCase();
+
+      let maxWaktu = Date.now();
+      if (Array.isArray(list) && list.length > 0) {
+        list.forEach((item, idx) => {
+          const raw = String(item?.tgl || item?.updated || "").trim();
+          const parsed = Date.parse(raw);
+          const kandidat = !Number.isNaN(parsed) ? parsed : (Date.now() + idx);
+          if (kandidat > maxWaktu) maxWaktu = kandidat;
+        });
+      }
+
+      localStorage.setItem(keyStorage, String(maxWaktu));
     }
 	
     async function kirimPesan(e) {
