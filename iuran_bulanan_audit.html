@@ -324,6 +324,27 @@
     display: block !important;
 	}
 	}
+	
+	.badge-setor-y {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+  }
+
+  .badge-setor-n {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: #fee2e2 !important;
+    color: #b91c1c !important;
+  }
+  
   </style>
 </head>
 <body>
@@ -398,10 +419,12 @@
               <th>Keterangan</th>
               <th>User Login</th>
 			  <th>Updated</th>
+			  <th>Setor</th>
+			  <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBody">
-            <tr><td colspan="10" style="text-align:center;">Memuat data iuran bulanan...</td></tr>
+            <tr><td colspan="12" style="text-align:center;">Memuat data iuran bulanan...</td></tr>
           </tbody>
         </table>
       </div>
@@ -498,6 +521,90 @@
 		return "";
 	}
 	
+	function normalisasiStatusSetor(val) {
+		const s = String(val ?? "").trim().toUpperCase();
+		if (s === "Y" || s === "YA" || s === "YES" || s === "TRUE" || s === "1" || s === "SUDAH SETOR") {
+			return "Y";
+		}
+		return "N";
+	}
+
+	function apakahUserMemberAtauAnggota() {
+		if (typeof adalahUserMemberHub === "function" && adalahUserMemberHub()) {
+		return true;
+		}
+		const sesi = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+		const tipeAtauRole = String(
+		(sesi && (sesi.tipe || sesi.role)) ||
+		localStorage.getItem("memberhub_user_tipe") ||
+		localStorage.getItem("memberhub_user_role") ||
+		""
+		).toLowerCase().trim();
+		return tipeAtauRole === "member" || tipeAtauRole === "anggota";
+	}
+
+	async function ubahSetorBulananKeY(idIuranBln, namaMember, tombolEl) {
+		if (apakahUserMemberAtauAnggota()) return;
+
+		const idBersih = String(idIuranBln || "").trim();
+		if (!idBersih) return;
+
+		const yakin = confirm(`Ubah status setor menjadi "Y" untuk ${namaMember || idBersih} (${idBersih})?`);
+		if (!yakin) return;
+
+		if (tombolEl) {
+			tombolEl.disabled = true;
+			tombolEl.textContent = "Menyimpan...";
+		}
+
+		const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+		const payload = {
+		action: "update_setor_iuran_bulanan",
+		id_iuran: idBersih,
+		setor: "Y",
+		user_login: sesiAktif?.user || "",
+		role: sesiAktif?.role || sesiAktif?.tipe || ""
+		};
+
+		try {
+			const res = await kirimDataMemberHub(payload);
+			if (res && res.status === "success") {
+				const sesiAktif = typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null;
+				if (Array.isArray(listIuranBulanan)) {
+					listIuranBulanan = listIuranBulanan.map(item => {
+						const idItem = String(item.id_iuran ?? item.id_iuranbln ?? item.id ?? "").trim();
+						if (idItem === idBersih) {
+							return {
+								...item,
+								setor: "Y",
+								user_login: sesiAktif?.user || item.user_login || ""
+							};
+						}
+						return item;
+					});
+				}
+				if (typeof filterTabel === "function") {
+					filterTabel();
+				} else if (typeof muatDataIuranBulananAudit === "function") {
+					muatDataIuranBulananAudit();
+				}
+				alert("Status setor iuran bulanan berhasil diubah menjadi Y.");
+			} else {
+				alert("Gagal mengubah status setor: " + (res?.message || "Respon tidak valid."));
+				if (tombolEl) {
+					tombolEl.disabled = false;
+					tombolEl.textContent = "Set Setor";
+				}
+			}
+		} catch (err) {
+			alert("Terjadi kesalahan saat menyimpan: " + err.message);
+			if (tombolEl) {
+				tombolEl.disabled = false;
+				tombolEl.textContent = "Set Setor";
+			}
+		}
+	}
+	
 	function cekRoleAdminMemberHub(sesi) {
       const dataSesi = sesi || (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : {});
       if (typeof adalahUserMemberHub === "function" && adalahUserMemberHub()) {
@@ -571,7 +678,7 @@
       }
 
       if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Memuat data audit iuran bulanan...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Memuat data audit iuran bulanan...</td></tr>';
       }
 
       try {
@@ -627,14 +734,14 @@
           const pesanError = typeof escapeHtml === "function"
             ? escapeHtml(res?.message || "Gagal memuat data audit.")
             : (res?.message || "Gagal memuat data audit.");
-          tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">${pesanError}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="12" style="color:red; text-align:center;">${pesanError}</td></tr>`;
         }
       } catch (err) {
         if (tbody) {
           const pesanErr = typeof escapeHtml === "function"
             ? escapeHtml(err?.message || "Terjadi kesalahan.")
             : (err?.message || "Terjadi kesalahan.");
-          tbody.innerHTML = `<tr><td colspan="10" style="color:red; text-align:center;">Gagal memuat: ${pesanErr}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="12" style="color:red; text-align:center;">Gagal memuat: ${pesanErr}</td></tr>`;
         }
       }
     }
@@ -644,53 +751,14 @@
 		if (el) el.value = "";
 			muatDataIuranBulananAudit("");
 	}
-
-    function renderTabel(data) {
-      const tbody = document.getElementById("tabelBody");
-      let totalNominal = 0;
-
-      data.forEach(item => {
-        totalNominal += Number(item.nominal) || 0;
-      });
-
-      document.getElementById("statJumlah").textContent = String(data.length);
-      document.getElementById("statNominal").textContent = formatRupiah(totalNominal);
-
-      if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">Tidak ada data iuran bulanan.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = "";
-      data.forEach(item => {
-        const st = String(item.status || "").toUpperCase();
-        const badgeClass = st === "LUNAS" ? "badge" : "badge badge-warn";
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${escapeHtml(item.id_iuran)}</strong></td>
-            <td>${escapeHtml(item.id_member)}</td>
-            <td>${escapeHtml(item.nama_member)}</td>
-            <td>${escapeHtml(item.periode_bln)}</td>
-            <td class="text-right"><strong>${escapeHtml(formatRupiah(item.nominal))}</strong></td>
-            <td><span class="${badgeClass}">${escapeHtml(item.status)}</span></td>
-            <td>${escapeHtml(item.tgl_bayar)}</td>
-            <td>${escapeHtml(item.keterangan)}</td>
-            <td>${escapeHtml(item.user_login)}</td>
-			<td>${escapeHtml(item.updated || "-")}</td>
-          </tr>
-        `;
-      });
-    }
-	
+    	
 	function handleEnterCari(event) {
 		if (event.key === "Enter" || event.keyCode === 13) {
 			event.preventDefault();
 			filterTabel();
 		}
 	}
-
     	
-		
 	function ekstrakBulanDariTanggal(nilai) {
       if (!nilai) return "";
 
@@ -751,7 +819,78 @@
       return target.includes(kataKunci.nilai);
     }
 
-    function filterTabel() {
+
+	function renderTabel(data) {
+      const tbody = document.getElementById("tabelBody");
+      let totalNominal = 0;
+
+      data.forEach(item => {
+        totalNominal += Number(item.nominal) || 0;
+      });
+
+      document.getElementById("statJumlah").textContent = String(data.length);
+      document.getElementById("statNominal").textContent = formatRupiah(totalNominal);
+
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Tidak ada data iuran bulanan.</td></tr>';
+        return;
+      }
+
+      const isMemberAtauAnggota = apakahUserMemberAtauAnggota();
+	  
+      tbody.innerHTML = "";	    
+      data.forEach(item => {
+        const st = String(item.status || "").toUpperCase();
+        const badgeClass = st === "LUNAS" ? "badge" : "badge badge-warn";
+        
+        // Memastikan ID diambil dari properti yang tepat
+        //const idRow = String(item.id_iuran || item.id_iuran || item.id || "").trim();
+		const idRow = String(item.id_iuran ?? "").trim();
+        const namaRow = String(item.nama_member || "").trim();
+        const nilaiSetor = normalisasiStatusSetor(item.setor);
+        const kelasSetor = nilaiSetor === "Y" ? "badge-setor-y" : "badge-setor-n";
+        
+        // Render tombol menggunakan data-attribute untuk menghindari error sintaks quotation
+        const tombolAksiSetor = (!isMemberAtauAnggota && nilaiSetor === "N")
+          ? `<button type="button" class="btn-set-setor" data-id="${escapeHtml(idRow)}" data-nama="${escapeHtml(namaRow)}" style="padding:4px 8px; border:1px solid #15803d; border-radius:6px; background:#f0fdf4; color:#15803d; font-size:12px; font-weight:700; cursor:pointer;">Set Setor</button>`
+          : `<span style="color:#64748b; font-size:12px;">-</span>`;
+	
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${escapeHtml(idRow)}</strong></td>
+            <td>${escapeHtml(item.id_member)}</td>
+            <td>${escapeHtml(namaRow)}</td>
+            <td>${escapeHtml(item.periode_bln)}</td>
+            <td class="text-right"><strong>${escapeHtml(formatRupiah(item.nominal))}</strong></td>
+            <td><span class="${badgeClass}">${escapeHtml(item.status)}</span></td>
+            <td>${escapeHtml(item.tgl_bayar)}</td>
+            <td>${escapeHtml(item.keterangan)}</td>
+            <td>${escapeHtml(item.user_login)}</td>
+            <td>${escapeHtml(item.updated || "-")}</td>
+            <td><span class="${kelasSetor}">${escapeHtml(nilaiSetor)}</span></td>
+            <td>${tombolAksiSetor}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // Event Listener untuk Tombol Set Setor (Event Delegation)
+    document.addEventListener("DOMContentLoaded", function() {
+      const tbody = document.getElementById("tabelBody");
+      if (tbody) {
+        tbody.addEventListener("click", function(e) {
+          const btn = e.target.closest(".btn-set-setor");
+          if (!btn) return;
+          
+          const idRow = btn.dataset.id || "";
+          const namaRow = btn.dataset.nama || "";
+          ubahSetorBulananKeY(idRow, namaRow, btn);
+        });
+      }
+    });
+	
+    	
+	function filterTabel() {
       const inputCari = document.getElementById("inputCari");
       const inputPeriode = document.getElementById("filterPeriode");
 
@@ -766,13 +905,15 @@
 
         const bulanTglBayar = ekstrakBulanDariTanggal(item.tgl_bayar);
         const cocokBulanBayar = !bulanFilter || bulanTglBayar === bulanFilter;
+        const idRow = String(item.id_iuranbln || item.id_iuran || item.id || "").trim();
 
         const cocokTeks = !kataKunci.nilai ||
-          cocokDenganKataKunci(item.id_iuran, kataKunci) ||
+          cocokDenganKataKunci(idRow, kataKunci) ||
           cocokDenganKataKunci(item.id_member, kataKunci) ||
           cocokDenganKataKunci(item.nama_member, kataKunci) ||
           cocokDenganKataKunci(item.periode_bln, kataKunci) ||
           cocokDenganKataKunci(item.status, kataKunci) ||
+          cocokDenganKataKunci(normalisasiStatusSetor(item.setor), kataKunci) ||
           cocokDenganKataKunci(item.tgl_bayar, kataKunci) ||
           cocokDenganKataKunci(item.keterangan, kataKunci) ||
           cocokDenganKataKunci(item.user_login, kataKunci) ||
