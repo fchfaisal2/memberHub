@@ -444,6 +444,7 @@
             <tr>
               <th>ID</th>
               <th>Nama Member</th>
+			  <th>Alamat</th>
               <th>Bulan Menunggak</th>
               <th>Tahun Menunggak</th>
               <th style="text-align:right;">Estimasi Tunggakan</th>
@@ -452,7 +453,7 @@
             </tr>
           </thead>
           <tbody id="tabelBody">
-            <tr><td colspan="7" style="text-align:center;">Memuat data tunggakan member...</td></tr>
+            <tr><td colspan="8" style="text-align:center;">Memuat data tunggakan member...</td></tr>
           </tbody>
         </table>
       </div>
@@ -464,6 +465,7 @@
   <script src="assets/js/format.js"></script>
   <script src="assets/js/api.js"></script>
   <script>
+  
 	(function () {
 		const sesiAktif = typeof cekSesiAtauRedirect === "function"
 		? cekSesiAtauRedirect()
@@ -479,7 +481,7 @@
 		window.location.replace("menu.html");
 	}
 	})();
-	  
+	
     const START_BULAN = "2026-01";
     const START_TAHUN = 2026;
 
@@ -557,6 +559,16 @@
     function ambilNamaMemberObj(m) {
       return String(m?.nama_member ?? m?.["nama member"] ?? m?.nama ?? "").trim();
     }
+	
+	function ambilAlamatMemberObj(m) {
+      return String(
+        m?.alamat ??
+        m?.alamat_member ??
+        m?.["alamat member"] ??
+        m?.domisili ??
+        ""
+      ).trim();
+    }
 
     function normalisasiPeriodeBln(val) {
       const s = String(val ?? "").trim();
@@ -628,7 +640,7 @@
 
     async function muatDataTunggakan() {
       const tbody = document.getElementById("tabelBody");
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Memuat data tunggakan member...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat data tunggakan member...</td></tr>';
 
       try {
         const [resMembers, resBulanan, resTahunan] = await Promise.all([
@@ -709,6 +721,7 @@
         .map(m => {
           const idAsli = ambilIdMemberObj(m);
           const namaAsli = ambilNamaMemberObj(m);
+		  const alamatAsli = ambilAlamatMemberObj(m);
           const idKey = idAsli.toLowerCase();
           const namaKey = "nama:" + namaAsli.toLowerCase();
 
@@ -730,6 +743,7 @@
           return {
             id: idAsli,
             nama: namaAsli,
+			alamat: alamatAsli,
             bulanNunggak,
             tahunNunggak,
             estimasi,
@@ -740,7 +754,8 @@
           if (statusFilter === "NUNGGAK" && !r.punyaTunggakan) return false;
           if (statusFilter === "LUNAS" && r.punyaTunggakan) return false;
           if (!q) return true;
-          return `${r.id} ${r.nama}`.toLowerCase().includes(q);
+          //return `${r.id} ${r.nama}`.toLowerCase().includes(q);
+		  return `${r.id} ${r.nama} ${r.alamat}`.toLowerCase().includes(q);
         })
         .sort((a, b) => {
           if (b.estimasi !== a.estimasi) return b.estimasi - a.estimasi;
@@ -761,7 +776,7 @@
       document.getElementById("ringkasanTotalEstimasi").textContent = formatRupiah(totalEstimasi);
 
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Tidak ada data member yang cocok dengan filter.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Tidak ada data member yang cocok dengan filter.</td></tr>';
         return;
       }
 
@@ -803,6 +818,7 @@
           <tr>
             <td>${escapeHtml(r.id)}</td>
             <td><strong>${escapeHtml(r.nama)}</strong></td>
+			<td>${escapeHtml(r.alamat || "-")}</td>
             <td class="periode-list">${teksBulan}</td>
             <td class="periode-list">${teksTahun}</td>
             <td class="num">${escapeHtml(formatRupiah(r.estimasi))}</td>
@@ -813,11 +829,27 @@
       }).join("");
     }
 
-    const sesiAktifHalaman = cekSesiAtauRedirect();
-    if (sesiAktifHalaman) {
-      document.getElementById("batasBulan").value = ambilBulanLokal();
-      muatDataTunggakan();
-    }
+    const sesiAktifHalaman = typeof cekSesiAtauRedirect === "function"
+	? cekSesiAtauRedirect()
+	: (typeof ambilSesiMemberHub === "function" ? ambilSesiMemberHub() : null);
+
+	const tipeAtauRoleHalaman = String(
+	(sesiAktifHalaman && (sesiAktifHalaman.tipe || sesiAktifHalaman.role)) ||
+	localStorage.getItem("memberhub_user_tipe") ||
+	""
+	).toLowerCase().trim();
+
+	const isMemberHalaman = tipeAtauRoleHalaman === "member" || tipeAtauRoleHalaman === "anggota";
+
+	if (!isMemberHalaman && sesiAktifHalaman) {
+		const elBatasBulan = document.getElementById("batasBulan");
+	if (elBatasBulan && typeof ambilBulanLokal === "function") {
+		elBatasBulan.value = ambilBulanLokal();
+	}
+	if (typeof muatDataTunggakan === "function") {
+		muatDataTunggakan();
+	}
+	}
   </script>
   
   <script>
